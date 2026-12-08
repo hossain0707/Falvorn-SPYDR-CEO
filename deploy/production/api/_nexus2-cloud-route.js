@@ -1,0 +1,1 @@
+const provider=require("./_model-provider");module.exports=provider.wrap(require("./_provider-nexus2"));
