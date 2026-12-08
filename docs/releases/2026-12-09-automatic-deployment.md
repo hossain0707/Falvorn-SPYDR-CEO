@@ -17,3 +17,6 @@ For future changes, create a branch, update CHANGELOG.md and an append-only docs
 
 ## Verification and rollback
 No runtime source edits, environment value changes, database writes or new production deployment in this preparation. Verify the first Git deployment's actual commit, Ready state, production alias and /api/workspace?action=health plus /api/nexus2?action=health. Confirm existing reports and simulations remain available. The known rollback candidate is dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g; use Vercel rollback for an urgent regression, then fix/revert in Git and restore automatic assignment. Do not revert the database blindly.
+
+## CI change
+Extended Quality checks to validate production JavaScript/JSON entrypoints and require a new release note, changelog and status update for runtime or connector changes in pull requests. This check is not itself a branch protection rule; required status checks still need dashboard configuration.
