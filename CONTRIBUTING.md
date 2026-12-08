@@ -11,3 +11,7 @@ Contributions should preserve the human-controlled execution boundary.
 7. Do not commit passwords, provider keys, user data, SQLite files, or `.env`.
 
 External adapters and high-risk actions require explicit threat modeling and human approval.
+
+## Production release governance
+
+Follow [AGENTS.md](AGENTS.md) for every update. Preserve live source in deploy/production/; maintain the manifest, release records and current project status. Verify the reviewed source before deployment. No normal release without verified GitHub push. Run the snapshot verification and connector tests described in README.

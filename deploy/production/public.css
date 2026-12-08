@@ -1,0 +1,7 @@
+/* Public sandbox disclosure, designed to remain legible on mobile. */
+.public-notice{display:flex;align-items:center;gap:13px;padding:11px 24px;background:#173642;border-bottom:1px solid #3e7677;color:#bfebe7;font-size:12px;line-height:1.45}
+.public-notice strong{font-size:10px;white-space:nowrap;letter-spacing:1.1px;color:#6be5d1}
+.public-notice span{flex:1}
+.public-notice button{background:#204e59;border:1px solid #44828a;color:#d3f7f3;border-radius:7px;padding:7px 11px;cursor:pointer;font-size:11px}
+.public-notice button:hover{background:#326975}
+@media(max-width:760px){.public-notice{flex-wrap:wrap;padding:13px 15px;gap:10px}.public-notice span{flex-basis:100%;order:2}.public-notice button{order:1}}

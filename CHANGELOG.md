@@ -21,3 +21,24 @@ All notable changes to the standalone SPYDR by Falvorn AI project are recorded h
 - No external action execution, sandboxed coding, background task queue, or multi-user RBAC
 - Requires a user-configured compatible model provider for real AI execution
 - Local tests do not establish real-provider compatibility or public security readiness
+
+## Production catch-up — 2026-12-09 (KST)
+
+This is a retrospective reconciliation record, not a new feature deployment. The existing 1.0.0 history is retained. Exact earlier release dates can be inspected in Vercel deployment metadata.
+
+| Release | Production deployment | Changes and evidence |
+|---|---|---|
+| Report studio | dpl_6NF2ci1AAffajKpXZyEjrsZhKsPe | Professional Markdown rendering, DOCX/Markdown/TXT and print exports, workforce HQ; original simulator preserved. |
+| Nexus Phase 1 | dpl_9wVzFZaqSJAj99XckiCtoXyXy9zK | Bounded dynamic specialists, clarification, consultation, review and history; 16 orchestration logic checks. |
+| Nexus 2 | dpl_2M5DpY9UxiriBSuDVaRpysng4yZG | CEO + 11 departments, bounded recursive delegation, mission memory, parallel waves and conditional scheduler; 16 logic checks. |
+| Reliability | dpl_6kikghkV8FqL9kDC1ubntT3UKtVZ | UUID-based mission selection, provider diagnostics, completion limits, specialist role names and legacy starts removed; isolated regression checks. Exact historical model finish reason unavailable. |
+| Local API adapter | dpl_5ecVQ9yfVdmzMGjvmNkUNwgmxz91 | Administrator-configured authenticated HTTPS adapter, cloud default preserved; isolated routing tests. |
+| Local-first fallback | dpl_vzPzuCVy6BdByzfcYSPJ3RRJH5vu | Groq fallback for transport/HTTP/empty/truncated/invalid JSON failures, no fallback for filtered content in HTTPS mode; 15 isolated tests. |
+| Durable Qwen | dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g | Persistent job state, outbound connector, lease heartbeat, stale result protection, 30-minute deadline, fallback quota reservation and pending-job scheduler. 5 orchestration and 14 lifecycle fixture checks. |
+
+### Repository reconciliation
+- GitHub permissions restored. 38 deployed runtime source files recovered under deploy/production/ and checked byte-for-byte against Vercel raw SHA-1 fingerprints.
+- Qwen connector stored separately; exact Git blob verified against the delivered Windows file.
+- Original root Python application, source and CI preserved; the live Vercel runtime lives in deploy/production/. Do not deploy the legacy root over production.
+- Added mandatory change-control rules, source manifest, status, operational runbook, database recovery reference and verification checks. No live feature, provider, database or simulator change made during reconciliation.
+- Groq remains active; actual durable local inference and live fallback are not yet verified.

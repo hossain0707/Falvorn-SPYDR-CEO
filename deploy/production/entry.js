@@ -1,0 +1,1 @@
+(()=>{const p=new URLSearchParams(location.search);if(['demo','demo2','overview','goals','agents','approvals','activity','settings'].includes(p.get('view'))){location.replace('/showcase.html'+location.search+location.hash)}})();
