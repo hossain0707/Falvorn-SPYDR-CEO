@@ -52,3 +52,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Native Git connection — 2026-12-09 KST
 
 - Owner connected the existing Vercel project to the SPYDR GitHub repository. Connection verified through Vercel Git deployment context. Documentation-only verification commit; no runtime source or database changes. Automatic build verification pending.
+
+## Qwen-first provider policy — 2026-12-09 KST
+
+2026-12-09 KST — Qwen-first all-engine routing and separate quota accounting. Existing Groq daily RPC now called only for actual cloud fallback in durable mode; local work uses mission budgets, single connector concurrency and 30-minute job deadline. Without authenticated connector token the existing cloud route remains active. Standard planning, standard task and legacy advance use same durable queue when configured; existing approval and result validators reused. Scheduler predicate broadened for standard and legacy pending jobs. No table schema or usage counter resets. CI mocked routing tests included; live connector activation, browser acceptance and actual fallback pending. Rollback: revert this commit and scheduler predicate to previous reference after draining pending jobs. Baseline production dpl_EEpwaef3KkBrkUEn4ncCRhVEJypX; baseline main 4b4887ef10d06365719fd52b051556b6cf40c4af.

@@ -43,3 +43,5 @@ if(body.action==="run"){const t=nextTask(s);if(!t)throw fail(409,"An approved pe
 return send(400,{error:"Unknown operation."});
 }catch(e){return send(e.status||503,{error:e.status?e.message:"Workspace service unavailable. Please try again."})}}
 module.exports=handle;
+
+module.exports.domain={parsePlan,nextTask,finishTask};
