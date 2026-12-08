@@ -1,6 +1,6 @@
 # Native automatic deployments (existing SPYDR project)
 
-**Activation pending:** Vercel can find the repository; the existing project is not yet linked. No new Vercel project is required.
+**Connection verified (2026-12-09 KST):** The existing project is linked to the correct GitHub repository. First automatic build and production alias verification are pending. No new project is required.
 
 1. In [existing Vercel project settings](https://vercel.com/najmuleee1996-6229s-projects/falvorn-spydr-ceo/settings), confirm Root Directory is `deploy/production`, framework Other, and preserve existing build/output settings. Never use the standalone Python repository root.
 2. Open [Git settings](https://vercel.com/najmuleee1996-6229s-projects/falvorn-spydr-ceo/settings/git). Connect `hossain0707/Falvorn-SPYDR-CEO`; authorize the Vercel GitHub App for this repository if requested. Confirm production branch `main` and automatic production domain assignment.

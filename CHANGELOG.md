@@ -48,3 +48,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 - Requested native GitHub-to-Vercel deployment on the existing project; Vercel repository discovery confirmed access to SPYDR main.
 - Submitted the production root configuration. Repository connection and first Git-triggered build are pending dashboard authorization/verification. No runtime files or production traffic changed.
 - Added automatic deployment runbook and release record. See docs/releases/2026-12-09-automatic-deployment.md.
+
+## Native Git connection — 2026-12-09 KST
+
+- Owner connected the existing Vercel project to the SPYDR GitHub repository. Connection verified through Vercel Git deployment context. Documentation-only verification commit; no runtime source or database changes. Automatic build verification pending.

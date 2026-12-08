@@ -1,0 +1,3 @@
+# Native Git connection verification — 2026-12-09 KST
+
+Owner completed the dashboard connection. Vercel confirms the existing project falvorn-spydr-ceo links to hossain0707/Falvorn-SPYDR-CEO. Baseline main commit 68bacc054c3201570cb0e3b8f09608cad8a79dee; live rollback candidate dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g. This documentation-only change tests Git integration. No runtime, credentials, schema or simulation changes. Verify branch preview, exact runtime source hashes, quality checks and main deployment before declaring automatic deployment verified. If root is incorrect or build fails, retain the current production alias and correct settings. Branch protection and mandatory Vercel deployment checks not yet verified.
