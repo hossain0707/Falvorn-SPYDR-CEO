@@ -15,3 +15,6 @@ Applies to humans and AI coding agents. Owner directive: whenever anything is up
 - Tests and limitations recorded; exact Git commit pushed and verified.
 - Preview checked; deployed source matches reviewed commit.
 - Deployment and rollback recorded; live verification recorded or explicitly pending.
+
+## Automatic deployment rule
+Use the existing Vercel project's native Git integration once linked. Feature branches generate previews; reviewed and tested merges into main trigger production. Never deploy the legacy repository root or bypass required checks. See [automatic deployment runbook](docs/AUTOMATIC_DEPLOYMENT.md). The historical source manifest records one deployed snapshot; future releases need their own actual deployment verification record.

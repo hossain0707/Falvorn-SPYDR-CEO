@@ -42,3 +42,9 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 - Original root Python application, source and CI preserved; the live Vercel runtime lives in deploy/production/. Do not deploy the legacy root over production.
 - Added mandatory change-control rules, source manifest, status, operational runbook, database recovery reference and verification checks. No live feature, provider, database or simulator change made during reconciliation.
 - Groq remains active; actual durable local inference and live fallback are not yet verified.
+
+## Automatic deployment preparation — 2026-12-09 KST
+
+- Requested native GitHub-to-Vercel deployment on the existing project; Vercel repository discovery confirmed access to SPYDR main.
+- Submitted the production root configuration. Repository connection and first Git-triggered build are pending dashboard authorization/verification. No runtime files or production traffic changed.
+- Added automatic deployment runbook and release record. See docs/releases/2026-12-09-automatic-deployment.md.

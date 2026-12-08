@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -23,3 +26,8 @@ jobs:
         run: node --check web/app.js
       - name: Validate dashboard rendering
         run: node scripts/ui_logic_check.mjs
+
+      - name: Validate production runtime and release notes
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_production_release.py
