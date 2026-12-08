@@ -8,3 +8,5 @@
 - Two conditional Supabase cron jobs installed and active. No production DB writes were made in reconciliation. Existing mission data and simulator preserved.
 - Pending: activate connector, test authenticated planning/approval/long jobs/recovery/cancellation/live Groq fallback; browser acceptance tests; quota/latency benchmarking; cross-mission memory and enterprise OAuth. No claim of production-grade certification. NEXUS-100 untouched.
 - Release rules: AGENTS.md. See docs/releases/2026-12-09-production-reconciliation.md and production-source-manifest.json for reproducibility.
+
+- CI/CD preparation: GitHub main contains verified production source. Vercel root-directory update submitted for deploy/production; dashboard readback and existing project Git link still pending. See docs/AUTOMATIC_DEPLOYMENT.md. Native deployment not verified; current production remains dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g.

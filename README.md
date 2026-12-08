@@ -1,3 +1,5 @@
+> **Deployment workflow:** See [native GitHub → Vercel automatic deployment setup](docs/AUTOMATIC_DEPLOYMENT.md). Connect the existing Vercel project (not a duplicate), deploy from `deploy/production/`, and use `main` for production. The Git connection is pending one-time dashboard activation.
+
 > **Current production source (reconciled 2026-12-09):** The live Vercel SPYDR website, simulator and Nexus workspace are in [deploy/production/](deploy/production/). The root Python app and old public files are preserved as the standalone historical implementation. Do not deploy the root over the current website. Follow [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [release history](CHANGELOG.md), and the [Qwen connector runbook](docs/QWEN_CONNECTOR_RUNBOOK.md). Run `python scripts/verify_production_snapshot.py` and `python -m unittest discover -s tests -p 'test_qwen_connector.py'` before releases. The production provider is still Groq until the connector is activated.
 
 <div align="center">
