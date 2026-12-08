@@ -1,0 +1,10 @@
+# SPYDR project status — 2026-12-09 KST
+
+- Live production: https://falvorn-spydr-ceo.vercel.app/workspace.html
+- Deployment: dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g. Reconciliation does not change production.
+- Authoritative web runtime: deploy/production/ (38 verified source files); GitHub reconciliation branch contains original deployed bytes. Original root application remains available as standalone legacy implementation.
+- Active model: Groq openai/gpt-oss-20b. Qwen model cyankiwi/Qwen3.8-27B-AWQ-INT4 (65536 context verified by user's local vLLM response). Local discovery and JSON inference passed; 14.7158733 seconds for 58 completion tokens, including 36 reasoning tokens. This does not establish production throughput.
+- Durable local-pull mode is deployed but not activated. Requires dedicated worker token and running Windows connector. Expanded Nexus 2 only; legacy and standard use Groq. Local concurrency 1. Job deadline 30 minutes, poll 5s, heartbeat 20s. Daily quota 10 per owner / 25 globally; fallback separately reserved.
+- Two conditional Supabase cron jobs installed and active. No production DB writes were made in reconciliation. Existing mission data and simulator preserved.
+- Pending: activate connector, test authenticated planning/approval/long jobs/recovery/cancellation/live Groq fallback; browser acceptance tests; quota/latency benchmarking; cross-mission memory and enterprise OAuth. No claim of production-grade certification. NEXUS-100 untouched.
+- Release rules: AGENTS.md. See docs/releases/2026-12-09-production-reconciliation.md and production-source-manifest.json for reproducibility.

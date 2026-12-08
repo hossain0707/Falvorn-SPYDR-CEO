@@ -1,0 +1,198 @@
+{
+  "deployment": "dpl_4RimoA6eeCHrxAYoDX3GbUuiPX8g",
+  "source_root": "deploy/production",
+  "recovered_date": "2026-12-09 KST",
+  "hash_scope": "raw source bytes, plus Git blob hash; no deployed environment values",
+  "files": [
+    {
+      "path": "api/_model-provider-https.js",
+      "sha1": "971acc4837089bba0752f7a843a61703ab2c047c",
+      "git_blob": "492e36617c769fa7f65481f287c80ab82b9b4af5"
+    },
+    {
+      "path": "api/_model-provider.js",
+      "sha1": "775f30a70007d7c0b33e54ae58151cc996481405",
+      "git_blob": "aae19dadaa289179fe8d7614fb172ecc3603719b"
+    },
+    {
+      "path": "api/_model-reliability.js",
+      "sha1": "ad121bae22387f9e7f24d88e6d342318259d975a",
+      "git_blob": "54ffa53748db5633f4abc72fdfee55229cc3bba7"
+    },
+    {
+      "path": "api/_nexus-original.js",
+      "sha1": "fff770f778941d8197304b0ac7ebf608cde53060",
+      "git_blob": "b585d4674f0c519f5d42f30318445b599b35a1fe"
+    },
+    {
+      "path": "api/_nexus2-cloud-route.js",
+      "sha1": "3574af279c60e92e8344c48562828496654b534f",
+      "git_blob": "cdd19331d110fc55dfb825b5b21115c9b6696011"
+    },
+    {
+      "path": "api/_nexus2-original.js",
+      "sha1": "90c7bd38d5724f7f3adb067442b79003e2aef78b",
+      "git_blob": "d7f397a282e6c88308aefa8e2ea989a198a53117"
+    },
+    {
+      "path": "api/_provider-nexus.js",
+      "sha1": "a8b832257c9adeadb514fc3d75b1ce8d0b54b626",
+      "git_blob": "3e8cab6114ccbb29153a6806bf612e75072b487d"
+    },
+    {
+      "path": "api/_provider-nexus2.js",
+      "sha1": "8c12d8a79baa1551fa4664b8de8f048b514c5aed",
+      "git_blob": "f958b8d586822396bcdc8ed630eefe9b0d1df8d5"
+    },
+    {
+      "path": "api/_provider-workspace.js",
+      "sha1": "7e0302492812c40ded6408862eead0880c85511a",
+      "git_blob": "5838b30361f4f97d772689421d20b8a4e62e826d"
+    },
+    {
+      "path": "api/nexus.js",
+      "sha1": "37d2f7aa92b52c3365b2e4c637f801768b07facc",
+      "git_blob": "c1dc0e8b3b9084292660ca19bf95e2107ab85eb5"
+    },
+    {
+      "path": "api/nexus2.js",
+      "sha1": "94bf7de997151c716ab5e835c95905caff64e071",
+      "git_blob": "f377160be16f544adcb998e4471023993cbc5fc8"
+    },
+    {
+      "path": "api/workspace.js",
+      "sha1": "14ec2f8cc468f9479969ea242617348bdcb648e6",
+      "git_blob": "e049ed3a06dd79cab85acadf95c1076f0cf6a78a"
+    },
+    {
+      "path": "demo.css",
+      "sha1": "f18f1229fd85f03fe8f2c25825638012915c599e",
+      "git_blob": "758fdbf45ac7286cb18d116c8d73434f8d5ae6cc"
+    },
+    {
+      "path": "demo.js",
+      "sha1": "74347f076b460697759e6811d36d7dd7371f46b5",
+      "git_blob": "447e4b57ec0f5295cde85db233ea21b1100097e9"
+    },
+    {
+      "path": "demo2.css",
+      "sha1": "835ca772b5eb470d58ddde044dcadd24ddfe42ab",
+      "git_blob": "ecb8183d17e43781b6fe5a1f2ef276f9edd62446"
+    },
+    {
+      "path": "demo2.js",
+      "sha1": "ac37a5f99358b24e84bf88fc1325360fffb5b497",
+      "git_blob": "13e6a95a88aed9deeddf35b78e4b93c8ce84ae44"
+    },
+    {
+      "path": "entry.css",
+      "sha1": "74703ef008d44c239090e8ea053ad0666740a78a",
+      "git_blob": "a29bacf15fe250f2918149986a3e6d2376b600d4"
+    },
+    {
+      "path": "entry.js",
+      "sha1": "9f5aa9404d71c8859c80d480c69a75080cbeec4e",
+      "git_blob": "42b4a3d556063c9d5711071876d2ae511b5b2c43"
+    },
+    {
+      "path": "index.html",
+      "sha1": "bf82d442d540e6594ee4e6680325576d8a7a1b8e",
+      "git_blob": "0a992384df6db079543ef4a48344eef538fb6ede"
+    },
+    {
+      "path": "public-api.js",
+      "sha1": "042359e280206b7b32193241c0dac4bb5143e1e4",
+      "git_blob": "b0693899a93ac7295fc8c903f52e347957095740"
+    },
+    {
+      "path": "public-app.js",
+      "sha1": "2e582080a838d32538aa5c6fc20ebd029050ed50",
+      "git_blob": "cc09a4974dfa12f8598de116ba5e228ffbec33e3"
+    },
+    {
+      "path": "public.css",
+      "sha1": "bb7ef73356a8c537cadc51a147842c7fbb1259bf",
+      "git_blob": "45dc2cae06d1d13bbece6e2f023b3f9532aa3269"
+    },
+    {
+      "path": "showcase.html",
+      "sha1": "6511309450a411ed9af02e991d6e91afa7f7715e",
+      "git_blob": "409bf8b0ee9d547796a66721fd478b5e76b35650"
+    },
+    {
+      "path": "vercel.json",
+      "sha1": "a70ffeecfd8d52a5db351640699d101a520a1f8b",
+      "git_blob": "dbef86c8532984678c79f2fcd8abd9f6243e6745"
+    },
+    {
+      "path": "web/favicon.svg",
+      "sha1": "e8f42b2e61d35c6fc83f772b716ae7e305fbe18a",
+      "git_blob": "af6d836d1ff73d25d8fa56e7cabba67ffcdc12f2"
+    },
+    {
+      "path": "web/styles.css",
+      "sha1": "b8bdd96f8eff368da77d4e262c6c6231d8ddee5d",
+      "git_blob": "c69cfffd8f4e83e5a55260ce93da8ff8d7adba89"
+    },
+    {
+      "path": "workspace-core.js",
+      "sha1": "bea46862d58c6b22ac8b24e750e730d448ed650e",
+      "git_blob": "f155f6a6a388d29fbab5d0b05ae69ddaaf32f21f"
+    },
+    {
+      "path": "workspace-logo.svg",
+      "sha1": "c96a24417781ecaefa98ad94967f361b9c0a7d44",
+      "git_blob": "3a01718b7644785106ca521d5315ef94bd95c6de"
+    },
+    {
+      "path": "workspace-nexus.css",
+      "sha1": "7f19c0ea8a1d5b3e38403225736a0675413268e7",
+      "git_blob": "9b1b5fb02bab676ae9746514a0e13486664ff048"
+    },
+    {
+      "path": "workspace-nexus1.js",
+      "sha1": "77fe9d0165ea448b3ce4f95adbff0f4ce4c9ba94",
+      "git_blob": "6070f48a10fc32ac3ac30c397ea76da636727eeb"
+    },
+    {
+      "path": "workspace-nexus2.css",
+      "sha1": "4cbb00a03a05742a44b0e510ecb724cfc2603604",
+      "git_blob": "e95d60848a46b2b1d32d454e31d6672a07e9eae0"
+    },
+    {
+      "path": "workspace-provider-core.js",
+      "sha1": "ddf117ba27dfbabb4e83d4e7099ba73a08ed3521",
+      "git_blob": "f5c38469f994d7f15768c9da3bb0274a596a8c78"
+    },
+    {
+      "path": "workspace-report-lib.js",
+      "sha1": "473f353b50b153e5ee2a50a19903df7a4723abb4",
+      "git_blob": "fba4ddee53b4e7467c5afb4187d97c47cde68968"
+    },
+    {
+      "path": "workspace-report-studio.js",
+      "sha1": "25c41cebc7d4bdf41c92d16970a8b1bb70f2309c",
+      "git_blob": "2f20fb6bf81adb307b4ef4e3f31aae9218548a15"
+    },
+    {
+      "path": "workspace-reports.css",
+      "sha1": "90edbd9f76aa76c97bb765a71b975ff41ed96194",
+      "git_blob": "2821abd71c3f3faa1fa9a9c534117a7efbd51d39"
+    },
+    {
+      "path": "workspace-ui.css",
+      "sha1": "12232dfb4af70694c0d01a9a46b78ea5f4705c4e",
+      "git_blob": "06885e8cb080d8b9d3df67a164c7ebc24b53a048"
+    },
+    {
+      "path": "workspace-ui.js",
+      "sha1": "eb3233d48b8153dcb596015cd689a27ddff29b2e",
+      "git_blob": "7ff64ff4a8397d4c9c49c8bdc66b8c21def696d6"
+    },
+    {
+      "path": "workspace.html",
+      "sha1": "fdbae88ed247fc860254f25a30054982f42bbed6",
+      "git_blob": "6bd5abc0763b6885c250cf211108cf6cd07da159"
+    }
+  ]
+}
