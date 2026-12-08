@@ -77,3 +77,5 @@ module.exports=async(req,res)=>{res.setHeader("Cache-Control","no-store");res.se
  try{const quota=await db("rpc/spydr_v1_reserve_call","POST",{p_owner:owner});if(quota!==true)throw fail(429,"Daily workspace model quota reached.");const response=await infer(q);const result=consume(lock.state,response.out,response.usage);return send(200,await change(owner,lock,result))}
  catch(e){try{const next=copy(lock.state);next.nexus.lock=null;next.nexus.error=e.status===429?"Model budget or provider rate limit reached.": "Step failed. Retry within the remaining budget or stop.";await change(owner,lock,event(next,"Nexus step not completed."))}catch{}throw fail(e.status||502,e.status?e.message:"Nexus step failed.")}
  }catch(e){return send(e.status||503,{error:e.status?e.message:"Nexus service unavailable."})}};
+
+module.exports.domain={requestFor,consume,cancel};

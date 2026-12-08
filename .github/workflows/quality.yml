@@ -31,3 +31,6 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python scripts/check_production_release.py
+
+      - name: Test durable Qwen-first routing
+        run: node --test tests/qwen_first_routing.test.cjs

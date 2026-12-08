@@ -13,3 +13,6 @@ Job deadline 30 minutes; poll 5 seconds; heartbeat 20 seconds; scheduler checks 
 
 ## Environment keys (values never in Git)
 SPYDR_ENABLE_LIVE, SPYDR_ALLOWED_EMAILS, SPYDR_SUPABASE_URL, SPYDR_SUPABASE_PUBLISHABLE_KEY, SPYDR_SUPABASE_SERVICE_ROLE_KEY, SPYDR_GROQ_API_KEY, optional SPYDR_MODEL, SPYDR_NEXUS_BACKGROUND, SPYDR_NEXUS_WORKER_SECRET, SPYDR_MODEL_PROVIDER, SPYDR_LOCAL_WORKER_TOKEN. Older direct HTTPS mode optionally uses SPYDR_LOCAL_API_URL, SPYDR_LOCAL_MODEL, SPYDR_LOCAL_API_KEY, SPYDR_LOCAL_CF_CLIENT_ID, SPYDR_LOCAL_CF_CLIENT_SECRET, SPYDR_LOCAL_FALLBACK, SPYDR_LOCAL_TIMEOUT_MS.
+
+## Qwen-first update (2026-12-09)
+The default durable mode is selected when a dedicated SPYDR_LOCAL_WORKER_TOKEN is configured and live settings are present. Explicit local-pull also supported. Standard CEO planning, specialist tasks and existing legacy Nexus runs now use the same queue as Nexus 2. Local attempts do not reserve the cloud quota; Groq fallback retains the existing 10/owner and 25/global UTC allowance. Configure token and keep connector running; live verification remains required. Existing cloud provider remains available when no connector is configured. Do not reset the quota counter. See release record and scheduler migration.
