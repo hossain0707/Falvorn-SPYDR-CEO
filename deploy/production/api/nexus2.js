@@ -34,7 +34,7 @@ const model="cyankiwi/Qwen3.8-27B-AWQ-INT4",fallbackModel="openai/gpt-oss-20b";
 const primarySelected=()=>["","local-pull"].includes(process.env.SPYDR_MODEL_PROVIDER||"");
 const live=()=>process.env.SPYDR_ENABLE_LIVE==="true"&&["SPYDR_SUPABASE_URL","SPYDR_SUPABASE_PUBLISHABLE_KEY","SPYDR_SUPABASE_SERVICE_ROLE_KEY","SPYDR_GROQ_API_KEY","SPYDR_ALLOWED_EMAILS","SPYDR_NEXUS_WORKER_SECRET"].every(k=>process.env[k]);
 const active=()=>live()&&primarySelected()&&typeof process.env.SPYDR_LOCAL_WORKER_TOKEN==="string"&&process.env.SPYDR_LOCAL_WORKER_TOKEN.length>=32;
-const standard=require("./_provider-workspace"),legacy=require("./_nexus-original"),dialogue=require("./_strategic-dialogue"),telemetry=require("./_inference-telemetry"),continuity=require("./_continuous-ceo");
+const standard=require("./_provider-workspace"),legacy=require("./_nexus-original"),dialogue=require("./_strategic-dialogue"),telemetry=require("./_inference-telemetry"),continuity=require("./_continuous-ceo"),organizations=require("./_organizations");
 function providerPolicy(){return{primary:model,primaryConfigured:active(),fallback:fallbackModel,localDailyQuota:null,groqOwnerDailyQuota:10,groqGlobalDailyQuota:25,deadlineSeconds:1800,connectionVerified:false}}
 const clone=x=>JSON.parse(JSON.stringify(x)),uuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v),now=()=>Date.now();
 function match(a,b){a=Buffer.from(a||"");b=Buffer.from(b||"");return b.length>=32&&a.length===b.length&&crypto.timingSafeEqual(a,b)}
@@ -92,7 +92,7 @@ async function continuityAction(req,b){
  if(b.action==="continuity-decline"){continuity.decline(s);event(s,"Human declined follow-up proposal.");return clean(await save(r,s))}
  if(b.action==="continuity-create"){
   if(c?.status==="draft_created")return clean(r);if(c?.status==="creating")throw err(409,"Creation already requested; reconcile instead.");
-  const next=continuity.lockProposal(s,b.confirmed);next.continuitySource.parentId=r.id;
+  const next=continuity.lockProposal(s,b.confirmed);next.continuitySource.parentId=r.id;organizations.inherit(r.state,next);
   const locked=await save(r,s); // durable one-shot claim BEFORE calling the existing atomic quota RPC
   const id=await db("rpc/spydr_v1_create_mission","POST",{p_owner:own,p_state:next});
   if(!uuid(id)){if(id===null){const restored=clone(locked.state);restored.continuity.status="proposed";await save(locked,restored);throw err(409,"Workspace mission limit reached. No draft created.")}throw err(503,"Draft creation outcome uncertain; reconcile before proceeding.")}
@@ -110,6 +110,7 @@ async function dispatch(req,res,route="nexus2",delegate=old){const send=(n,x)=>r
  if(route==="nexus2"&&b.action==="connector"){if(!active()||!match(req.headers["x-spydr-local-worker"],process.env.SPYDR_LOCAL_WORKER_TOKEN))throw err(401,"Connector authentication required.");return send(200,await connector(b.command||{}))}
  if(route==="workspace"&&["dialogue-start","dialogue-get","dialogue-send","dialogue-retry","dialogue-finalize","dialogue-cancel"].includes(b.action)){if(req.headers.origin&&req.headers.origin!=="https://"+req.headers.host)throw err(403,"Origin not allowed.");return send(200,await dialogueAction(req,b))}
  if(route==="workspace"&&["continuity-configure","continuity-retry","continuity-cancel","continuity-decline","continuity-create","continuity-reconcile"].includes(b.action)){if(!live())throw err(503,"Workspace not configured.");if(req.headers.origin&&req.headers.origin!=="https://"+req.headers.host)throw err(403,"Origin not allowed.");return send(200,await continuityAction(req,b))}
+ if(route==="workspace"&&organizations.actions.has(b.action)){if(!live()||process.env.SPYDR_ENABLE_ORGANIZATIONS!=="true")throw err(503,"Independent workspaces are not enabled.");if(req.headers.origin&&req.headers.origin!=="https://"+req.headers.host)throw err(403,"Origin not allowed.");return send(200,await organizations.handle(db,await owner(req),b))}
  if(!active())return delegate(req,res);
  if(route==="nexus2"&&b.action==="worker"){if(!match(req.headers["x-spydr-worker"],process.env.SPYDR_NEXUS_WORKER_SECRET))throw err(401,"Worker authentication required.");return send(200,{processed:await tick()})}
  if(req.headers.origin&&req.headers.origin!=="https://"+req.headers.host)throw err(403,"Origin not allowed.");

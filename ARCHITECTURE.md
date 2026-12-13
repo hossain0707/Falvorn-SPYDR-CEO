@@ -68,3 +68,6 @@ Supabase Auth with invited confirmed users; separate connector and scheduler cre
 
 ## OS01 candidate state contract
 Optional state.continuity stores schema, enabled, attempts, status, reviewId, source task references, assessment, proposal, and childId. Review uses localInference.kind ceo-review and temporarily planning, returns completed with reports retained. Child state.continuitySource identifies parentId/reviewId; explicit one-shot creation claim plus owner-scoped reconciliation; no automatic retry on ambiguous response. See docs/releases/2026-12-14-os01-continuous-ceo.md for limits. This is a candidate, not evidence of deployment.
+
+## OS02 foundation candidate
+Optional state.organizationId identifies a registered owner-bound workspace for new scoped drafts; follow-up drafts inherit parent scope. The new organization-* API uses verified owner identity and scoped filters. SPYDR_ENABLE_ORGANIZATIONS must explicitly equal true; SQL registry design is not applied. Legacy routes still intentionally expose owner-wide missions and no workspace-specific resource or permission enforcement exists yet. This is not the Phase 2 isolation gate.

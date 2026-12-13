@@ -54,3 +54,6 @@ jobs:
 
       - name: Test persistent CEO review and safe follow-up drafts
         run: node --test tests/continuous_ceo.test.cjs
+
+      - name: Test independent workspace foundation
+        run: node --test tests/organizations.test.cjs

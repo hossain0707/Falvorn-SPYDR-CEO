@@ -19,3 +19,6 @@ All are current unless superseded by a dated ADR. No production model replacemen
 
 ### ADR 011 — Continuous, general-purpose operating system (planned direction, 2026-12-14)
 Keep Nexus 2 as mission execution foundation; plan a persistent CEO/business lifecycle above it. Distinguish a finite mission from an ongoing business, use evidence-driven follow-up and scoped owner authorization rather than infinite autonomous loops. A general-purpose multi-workspace design avoids hardcoding one industry. Target and gates: PRODUCT_VISION.md. No implementation decision or schema migration approved here.
+
+### ADR 012 — OS02 staged foundation (2026-12-14)
+Use a separate service-only organization registry with stable IDs rather than labels or fake missions. Preserve old mission rows; assign new drafts server-side, inherit continuity lineage. Keep feature disabled until isolated database and full-route isolation review. Existing owner-global caps and legacy routes retained in this increment; not a security boundary between workspaces.

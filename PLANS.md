@@ -34,3 +34,6 @@ See product vision for acceptance gates. No implementation, migration, model swi
 
 ## OS01 implementation increment — 2026-12-14
 Phase 1 candidate: opt-in durable CEO completion review, evidence references, bounded retry, proposal confirmation and linked follow-up draft. See docs/releases/2026-12-14-os01-continuous-ceo.md. Isolated preview and live acceptance required. Phases 2–6 remain planned; no new integration or migration authorized by this increment.
+
+## OS01 release / OS02 first increment — 2026-12-14
+OS01 merged PR #10; exact PR and main CI passed, production READY, live authenticated test pending. OS02 foundation candidate provides disabled-by-default owner-bound registry plus scoped list/draft and inherited lineage. Before release: isolated DB migration validation, scoped strategic dialogue and all workspace UI/views, authorization checks across all relevant routes, separate resources/budgets and two-domain acceptance. OS03–OS06 remain planned.

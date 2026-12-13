@@ -82,3 +82,6 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 
 ## OS01 continuous CEO review candidate — 2026-12-14
 - Added opt-in post-completion CEO review, bounded evidence-linked proposals, explicit accept/decline, one-shot draft creation and reconciliation. Preserved completed deliverables and independent execution approval. See docs/releases/2026-12-14-os01-continuous-ceo.md.
+
+## OS02 workspace foundation candidate — 2026-12-14 KST
+- Added disabled-by-default owner-bound workspace registry and scoped draft/list API, continuity scope inheritance, SQL design candidate and mocked regression tests. No production changes or full business isolation claim.
