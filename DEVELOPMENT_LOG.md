@@ -31,3 +31,5 @@ Owner authorized sequential roadmap development. Added persistent review domain,
 
 ## 2026-12-14 — OS01 verification and OS02 foundation
 Verified PR #10, exact-head CI and live Vercel alias. Started feature/os02-workspace-foundation from b4400e781601d3601e07ceaa327aba75ccd6194a; see docs/releases/2026-12-14-os02-foundation.md for implementation, pending tests and remaining gates.
+
+OS02 initial CI 49146150854 failed at the historical frontend backend allowlist; all earlier steps passed, downstream tests skipped. Commit ee2884444fb4478b7fe2c55a78ac056bb959ca00 adds only the reviewed _organizations.js path. Expanded mocked tests for two same-owner workspaces and quota/confirmation. Exact-head CI and preview verification pending. UI and full route isolation still pending.
