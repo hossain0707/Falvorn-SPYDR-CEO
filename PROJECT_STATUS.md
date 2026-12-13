@@ -44,3 +44,6 @@ Last engineering audit: 2026-12-14 KST. This section is a dated runtime verifica
 Start at [HANDOVER.md](HANDOVER.md), [PLANS.md](PLANS.md), [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Preserve the original landing page and simulator, existing mission data and NEXUS-100 separation. New scope requires explicit approval. Append release verification to a durable record and update this current summary whenever the runtime or configuration changes.
 
 Historical status file from the pre-handover commit is preserved at [docs/legacy/PROJECT_STATUS-2026-12-14.md](docs/legacy/PROJECT_STATUS-2026-12-14.md).
+
+## Product direction update — 2026-12-14
+The owner clarified the primary goal: continuous management of multiple businesses, projects and ideas rather than one-off reports. [PRODUCT_VISION.md](PRODUCT_VISION.md) records the target and six future phases. [PLANS.md](PLANS.md) tracks OS01–OS06. Current runtime capabilities and unresolved verification remain unchanged. No new business OS feature is deployed by this documentation update.
