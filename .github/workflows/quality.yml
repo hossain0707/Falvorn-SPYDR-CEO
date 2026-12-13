@@ -34,3 +34,20 @@ jobs:
 
       - name: Test durable Qwen-first routing
         run: node --test tests/qwen_first_routing.test.cjs
+
+      - name: Verify workspace V2 frontend contracts
+        run: node --test tests/workspace_v2_contract.test.cjs
+
+      - name: Install browser smoke test dependency
+        run: npm install --prefix "$RUNNER_TEMP/spydr-browser" --no-save --ignore-scripts playwright@1.56.1
+      - name: Browser smoke test (synthetic workspace only)
+        run: NODE_PATH="$RUNNER_TEMP/spydr-browser/node_modules" node scripts/check_workspace_v2_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-v2-preview-screenshots
+          path: workspace-v2-*.png
+          if-no-files-found: ignore
+
+      - name: Test durable strategic dialogue
+        run: node --test tests/strategic_dialogue.test.cjs

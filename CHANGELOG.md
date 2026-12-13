@@ -56,3 +56,11 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Qwen-first provider policy — 2026-12-09 KST
 
 2026-12-09 KST — Qwen-first all-engine routing and separate quota accounting. Existing Groq daily RPC now called only for actual cloud fallback in durable mode; local work uses mission budgets, single connector concurrency and 30-minute job deadline. Without authenticated connector token the existing cloud route remains active. Standard planning, standard task and legacy advance use same durable queue when configured; existing approval and result validators reused. Scheduler predicate broadened for standard and legacy pending jobs. No table schema or usage counter resets. CI mocked routing tests included; live connector activation, browser acceptance and actual fallback pending. Rollback: revert this commit and scheduler predicate to previous reference after draining pending jobs. Baseline production dpl_EEpwaef3KkBrkUEn4ncCRhVEJypX; baseline main 4b4887ef10d06365719fd52b051556b6cf40c4af.
+
+## Workspace V2 design preview — 2026-12-13 KST
+
+- Frontend-only redesign branch; separate read-only fixture for review. No production deployment or backend changes. See docs/releases/2026-12-13-workspace-v2-preview.md.
+
+## Workspace V2 + Strategic Dialogue — 2026-12-13 KST
+
+- Conversational mission preparation with saved dialogue, Qwen-first replies, editable brief, explicit finalization and separate approval. Quick mission form preserved. Remove public synthetic fixture; retain CI-only browser fixture. See docs/releases/2026-12-13-strategic-dialogue.md.
