@@ -20,3 +20,5 @@
 - 2026-12-13: owner approved V2 and strategic dialogue for production after validation. Candidate uses existing queue/storage, no schema or secret changes. Production verification and authenticated acceptance pending; see release record.
 
 - 2026-12-13: adaptive dialogue release candidate; prior live greeting completed via Qwen. Live latency benchmarking and authenticated acceptance of new dialogue pending. No new credential or schema changes.
+
+- 2026-12-14: inference optimization candidate; five missions preserved, no pending jobs at preflight. Connector v2 installation and real GPU/streaming acceptance pending. See docs/releases/2026-12-14-optimized-inference.md.

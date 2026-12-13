@@ -19,6 +19,46 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(p["max_tokens"], 6144)
         self.assertFalse(p["stream"])
 
+    def test_adaptive_thinking_and_stream_payload(self):
+        p = connector.make_payload(self.job(thinking=False, stream_reply=True))
+        self.assertEqual(p['chat_template_kwargs'], {'enable_thinking': False})
+        self.assertTrue(p['stream'])
+        self.assertEqual(p['stream_options'], {'include_usage': True})
+        self.assertEqual(connector.make_payload(self.job(thinking=True))['chat_template_kwargs'], {'enable_thinking': True})
+        self.assertNotIn('chat_template_kwargs', connector.make_payload(self.job()))
+
+    def test_safe_partial_reply(self):
+        self.assertEqual(connector.partial_reply('{"reply":"Hello'), 'Hello')
+        self.assertEqual(connector.partial_reply('{"reply":"Hi\\nworld","brief":null}'), 'Hi\nworld')
+        self.assertEqual(connector.partial_reply('{"reply":"Hi\\u12'), 'Hi')
+        self.assertEqual(connector.partial_reply('<think>private</think>{"reply":"Hi"}'), '')
+        self.assertEqual(connector.partial_reply('{"reasoning":"private","reply":"Hi"}'), '')
+        self.assertEqual(connector.partial_reply('{"reply":"<think>private"}'), '')
+        self.assertEqual(connector.partial_reply('{"reply":"Hi\\uD83D'), '')
+
+    def test_real_sse_ignores_reasoning_and_reports_usage(self):
+        import io
+        from unittest.mock import patch
+        import threading
+        class Response(io.BytesIO):
+            headers = {'Content-Type': 'text/event-stream'}
+        lines = [
+            {'choices':[{'delta':{'reasoning_content':'private'},'finish_reason':None}]},
+            {'choices':[{'delta':{'content':'{"reply":"Hello'},'finish_reason':None}]},
+            {'choices':[{'delta':{'content':' world","brief":null}'},'finish_reason':'stop'}]},
+            {'choices':[], 'usage':{'prompt_tokens':4,'completion_tokens':9,'completion_tokens_details':{'reasoning_tokens':2}}}
+        ]
+        import json
+        data = b''.join(b'data: '+json.dumps(x).encode()+b'\n\n' for x in lines)+b'data: [DONE]\n\n'
+        seen = []
+        with patch.object(connector.OPENER,'open',return_value=Response(data)):
+            r, transport=connector.stream_local(connector.make_payload(self.job(stream_reply=True)),10,lambda x: seen.append(x) or True,threading.Event())
+        self.assertEqual(transport,'sse')
+        self.assertEqual(seen,['Hello'])
+        self.assertEqual(json.loads(r['choices'][0]['message']['content'])['reply'],'Hello world')
+        self.assertEqual(r['usage']['completion_tokens_details']['reasoning_tokens'],2)
+        self.assertNotIn('private',str(r)+str(seen))
+
     def test_invalid_model(self):
         with self.assertRaises(ValueError):
             connector.make_payload({**self.job(), "model": "other"})

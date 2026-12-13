@@ -68,3 +68,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Adaptive strategic dialogue — 2026-12-13 KST
 
 - Instant low-risk social replies; automatic context and complexity-aware model budgets; optional brief updates; polished chat, Markdown, real progress and keyboard controls. Existing connector, core orchestration and database unchanged. See docs/releases/2026-12-13-adaptive-strategic-dialogue.md.
+
+## Optimized inference — 2026-12-14 KST
+
+- Dialogue thinking control, actual compatible SSE reply progress, bounded queue priority, compact context and measured telemetry. Backward compatible server; update local connector to enable new capabilities. See docs/releases/2026-12-14-optimized-inference.md.
