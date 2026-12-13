@@ -72,3 +72,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Optimized inference — 2026-12-14 KST
 
 - Dialogue thinking control, actual compatible SSE reply progress, bounded queue priority, compact context and measured telemetry. Backward compatible server; update local connector to enable new capabilities. See docs/releases/2026-12-14-optimized-inference.md.
+
+## Engineering handover and documentation audit — 2026-12-14 KST
+
+- Consolidated current production README/status and architecture, archived contradictory standalone/historical documentation, added onboarding, decisions, plans, engineering log, troubleshooting, release checklist and PR template. Recorded PR #7 READY production and passing PR/main CI evidence. No runtime, connector, tests, database or configuration changes. Main protection observed disabled; local connector v2 acceptance outstanding. See docs/releases/2026-12-14-engineering-handover.md.

@@ -1,0 +1,24 @@
+# Engineering development log
+
+Dated, append-only engineering evidence index. This is a retrospective reconstruction from committed release records and merged PRs, not raw internal conversation logs. Private runtime logs remain in authorized systems. Older historical evidence is not rewritten.
+
+| Date (KST) | Milestone | Evidence |
+| --- | --- | --- |
+| 2026-12-09 | Reconciled existing live source into deploy/production, retained legacy app | [PR #1](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/1), [reconciliation](docs/releases/2026-12-09-production-reconciliation.md) |
+| 2026-12-09 | Prepared and verified native Git connection | [PR #2](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/2), [PR #3](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/3) |
+| 2026-12-09 | Qwen-first all-engine durable routing and separate Groq quota | [PR #4](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/4), [release](docs/releases/2026-12-09-qwen-first-routing.md) |
+| 2026-12-13 | Workspace V2 preview then Strategic Dialogue release | [PR #5](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/5), [release](docs/releases/2026-12-13-strategic-dialogue.md) |
+| 2026-12-13–14 | Adaptive conversation and instant replies | [PR #6](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/6), [release](docs/releases/2026-12-13-adaptive-strategic-dialogue.md) |
+| 2026-12-14 | Adaptive thinking, compatible SSE, context/scheduling/telemetry | [PR #7](https://github.com/hossain0707/Falvorn-SPYDR-CEO/pull/7), [release](docs/releases/2026-12-14-optimized-inference.md) |
+| 2026-12-14 | Verified runtime commit/production alias, passing main CI; corrected current docs and added onboarding | [handover release](docs/releases/2026-12-14-engineering-handover.md) |
+
+## Required entry format for future work
+
+- Date/time zone, request and acceptance criteria.
+- Branch, PR, commit, exact changed paths; rationale and before/after.
+- Tests executed, result/run links, failed or skipped checks and why.
+- Preview and production deployment ID, Git SHA and observed health; if not deployed, say so.
+- Data/config impact, rollback, blockers and next owner action.
+- Relevant ADR and release links; no secrets, prompts, private mission content or fabricated measurements.
+
+Use this index plus the detailed release notes; Git history records actual diffs. Update PROJECT_STATUS for current state, not merely append another contradictory pending entry.

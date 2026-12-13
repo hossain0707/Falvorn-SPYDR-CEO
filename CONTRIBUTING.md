@@ -1,17 +1,23 @@
-# Contributing
+# Contributing to SPYDR
 
-Contributions should preserve the human-controlled execution boundary.
+Read [AGENTS.md](AGENTS.md), [HANDOVER.md](HANDOVER.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). Use individual GitHub access, scoped branches and reviewed PRs. Do not push directly to main. No arbitrary external actions, credential exposure, public customer data, unauthorized database mutation or changes outside the request.
 
-1. Open an issue describing the defect or proposed improvement.
-2. Work in a feature branch and keep changes scoped.
-3. Run `python scripts/check.py`, `python -m pytest -q`, and `node scripts/ui_logic_check.mjs`.
-4. Add regression coverage for any API or model workflow change.
-5. Never introduce a default mode that automatically sends, publishes, deploys, pays, or runs arbitrary shell commands.
-6. Update README, SECURITY, ROADMAP, and CHANGELOG for changed behavior.
-7. Do not commit passwords, provider keys, user data, SQLite files, or `.env`.
+## Local verification
 
-External adapters and high-risk actions require explicit threat modeling and human approval.
+Use Python 3.13 (CI) and a current Node.js runtime (20+ recommended). Run:
+```bash
+python -m pip install "pytest>=8,<10"
+python scripts/check.py
+python -m pytest -q
+node scripts/ui_logic_check.mjs
+python scripts/check_production_release.py
+node --test tests/qwen_first_routing.test.cjs tests/strategic_dialogue.test.cjs tests/workspace_v2_contract.test.cjs
+```
 
-## Production release governance
+Browser smoke test: CI uses Playwright 1.56.1, a Chromium/Chrome executable and local synthetic fixture. See scripts/check_workspace_v2_browser.cjs and .github/workflows/quality.yml for the exact setup. With Playwright installed, set NODE_PATH to its node_modules and CHROME_BIN to your Chrome executable if needed. Do not connect tests to production. The browser fixture is test-only and must not ship.
 
-Follow [AGENTS.md](AGENTS.md) for every update. Preserve live source in deploy/production/; maintain the manifest, release records and current project status. Verify the reviewed source before deployment. No normal release without verified GitHub push. Run the snapshot verification and connector tests described in README.
+Historical `verify_production_snapshot.py` checks the recovered 38-file snapshot against its original manifest; it is not expected to pass on evolved main. Current syntax and change-record check is `check_production_release.py`. Compare actual Git tree/deployment fingerprints for current releases, not the historical manifest.
+
+## Collaboration
+
+Create a PR with purpose, test evidence, changes, scope and rollback. Update current documentation and append-only release/engineering records. Passing CI is necessary but not sufficient; verify live alias after authorized main merge. Existing automatic deployment is working; branch protection observed disabled, so follow policy and request owner enforcement separately.
