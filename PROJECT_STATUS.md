@@ -47,3 +47,6 @@ Historical status file from the pre-handover commit is preserved at [docs/legacy
 
 ## Product direction update — 2026-12-14
 The owner clarified the primary goal: continuous management of multiple businesses, projects and ideas rather than one-off reports. [PRODUCT_VISION.md](PRODUCT_VISION.md) records the target and six future phases. [PLANS.md](PLANS.md) tracks OS01–OS06. Current runtime capabilities and unresolved verification remain unchanged. No new business OS feature is deployed by this documentation update.
+
+## OS01 candidate — 2026-12-14
+Persistent CEO review candidate in feature/os01-continuous-ceo. No automatic external actions, no unapproved follow-up, no DB schema changes. Existing live runtime baseline remains until verified merge. See docs/releases/2026-12-14-os01-continuous-ceo.md. OS02–OS06 not implemented.

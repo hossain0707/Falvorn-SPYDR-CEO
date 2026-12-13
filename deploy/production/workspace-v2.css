@@ -49,3 +49,5 @@ body.v2-dark #strategic-dialog .strategic-bubble.assistant,body.v2-dark #strateg
 @media(max-width:740px){#strategic-dialog{width:calc(100% - 14px);max-height:calc(100dvh - 14px);padding:12px}.strategic-grid{grid-template-columns:1fr}.strategic-messages{height:320px;padding:14px}.strategic-brief{max-height:none}.strategic-header-sub{font-size:10px}#strategic-dialog .dialog-head h2{font-size:20px}.strategic-chat-top{padding:10px}.strategic-message-body .spydr-report{font-size:13px}.strategic-chat>.strategic-caption{padding:0 12px 8px}}
 
 .strategic-partial{border-left:2px solid #bda363;padding-left:12px}.strategic-partial>.strategic-provider{display:inline-block;margin-top:7px}
+
+.continuity-panel{margin:14px 0;border-left:4px solid #bda363!important}.continuity-panel h3{margin:8px 0}.continuity-panel .actions{margin-top:10px}.continuity-panel p{white-space:pre-wrap;overflow-wrap:anywhere}.continuity-panel .fine{font-size:12px}

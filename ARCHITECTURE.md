@@ -65,3 +65,6 @@ Dialogue quick/standard/deep budgets 1024/2048/4096 tokens; v2 requests thinking
 ## Trust and scope
 
 Supabase Auth with invited confirmed users; separate connector and scheduler credentials, fixed outbound endpoints, TLS, no new inbound port. Human approval is mandatory. Model text is untrusted; agents cannot browse, send email, transact or run arbitrary shell commands. Public demo is simulated; no production credentials in previews. Read [docs/SECURITY.md](docs/SECURITY.md) and [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## OS01 candidate state contract
+Optional state.continuity stores schema, enabled, attempts, status, reviewId, source task references, assessment, proposal, and childId. Review uses localInference.kind ceo-review and temporarily planning, returns completed with reports retained. Child state.continuitySource identifies parentId/reviewId; explicit one-shot creation claim plus owner-scoped reconciliation; no automatic retry on ambiguous response. See docs/releases/2026-12-14-os01-continuous-ceo.md for limits. This is a candidate, not evidence of deployment.

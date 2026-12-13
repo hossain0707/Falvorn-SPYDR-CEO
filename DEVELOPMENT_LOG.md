@@ -25,3 +25,6 @@ Use this index plus the detailed release notes; Git history records actual diffs
 
 ## 2026-12-14 — Product vision clarified
 Owner requested recording the continuous, multi-business/project operating system direction. Added PRODUCT_VISION.md and aligned README, roadmap, plans, status, developer instructions and decisions. Documentation only; no runtime changes. See [vision record](docs/releases/2026-12-14-continuous-business-os-vision.md).
+
+## 2026-12-14 — OS01 first implementation increment
+Owner authorized sequential roadmap development. Added persistent review domain, durable queue integration, mission/approval UI, regression tests and release record. No schema or connector changes. Candidate verification in PR; later phases remain pending. See docs/releases/2026-12-14-os01-continuous-ceo.md.

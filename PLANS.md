@@ -31,3 +31,6 @@ The main goal is recorded in [PRODUCT_VISION.md](PRODUCT_VISION.md). Existing P0
 | OS06 | 6 | Continuous improvement and portfolio coordination |
 
 See product vision for acceptance gates. No implementation, migration, model switch or integration authorization is implied.
+
+## OS01 implementation increment — 2026-12-14
+Phase 1 candidate: opt-in durable CEO completion review, evidence references, bounded retry, proposal confirmation and linked follow-up draft. See docs/releases/2026-12-14-os01-continuous-ceo.md. Isolated preview and live acceptance required. Phases 2–6 remain planned; no new integration or migration authorized by this increment.
