@@ -79,3 +79,6 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 
 ## Continuous business OS product vision — 2026-12-14 KST
 - Recorded main product goal, continuous CEO lifecycle, ten planned modules, autonomy boundaries and six delivery phases. Aligned engineering roadmap and handover. No feature, database or model changes. See PRODUCT_VISION.md.
+
+## OS01 continuous CEO review candidate — 2026-12-14
+- Added opt-in post-completion CEO review, bounded evidence-linked proposals, explicit accept/decline, one-shot draft creation and reconciliation. Preserved completed deliverables and independent execution approval. See docs/releases/2026-12-14-os01-continuous-ceo.md.

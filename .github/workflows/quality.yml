@@ -51,3 +51,6 @@ jobs:
 
       - name: Test durable strategic dialogue
         run: node --test tests/strategic_dialogue.test.cjs
+
+      - name: Test persistent CEO review and safe follow-up drafts
+        run: node --test tests/continuous_ceo.test.cjs
