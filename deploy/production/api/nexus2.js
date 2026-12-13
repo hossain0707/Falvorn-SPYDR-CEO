@@ -62,19 +62,19 @@ function finish(row,result,route){let s=clone(row.state),j=s.localInference;cons
  else apply(s,j,result,route);
  delete s.localInference;s.lastInference={id:j.id,status:"completed",provider:route,model:route==="local"?model:fallbackModel,at:new Date().toISOString()};event(s,"Provider completed: "+s.lastInference.model);return save(row,s)}
 async function fallback(row,reason){let s=clone(row.state),j=s.localInference;if(!j||j.status==="fallback")return row;j.status="fallback";j.fallbackAt=now();j.reason=reason;let locked=await save(row,s);try{if(!await reserve(row))throw err(429,"Groq daily quota reached. Qwen can still run when available.");recordAttempt(s,"groq");locked=await save(locked,s);const q=j.request;const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.SPYDR_GROQ_API_KEY},body:JSON.stringify({model:"openai/gpt-oss-20b",messages:q.messages,temperature:.2,max_completion_tokens:Math.min(6144,q.max_tokens+1024),reasoning_effort:"low",include_reasoning:false,...(q.json?{response_format:{type:"json_object"}}:{})}),redirect:"error",signal:AbortSignal.timeout(30000)});if(!r.ok)throw err(502,"Groq fallback HTTP "+r.status);return await finish(locked,await r.json(),"groq")}catch(e){failState(s,j,e.status?e.message:"Groq fallback failed.");return save(locked,s)}}
-function dialogueJob(s,message,retry){const request=dialogue.prepare(s,message,retry);s.localInference={id:crypto.randomUUID(),kind:"dialogue",node:null,status:"queued",created:now(),deadline:now()+1800000,model,request};event(s,"CEO discussion reply queued.");}
+function dialogueJob(s,message,retry){const request=dialogue.prepare(s,message,retry);if(!request){event(s,"Instant conversational reply recorded; no inference or mission execution.");return}s.localInference={id:crypto.randomUUID(),kind:"dialogue",node:null,status:"queued",created:now(),deadline:now()+1800000,model,request};event(s,"CEO discussion reply queued.");}
 async function dialogueAction(req,b){
  if(!live())throw err(503,"Strategic dialogue service not configured.");
  const own=await owner(req);
  if(b.action==="dialogue-start"){
   const s={title:"New strategic discussion",objective:"Mission under discussion; not finalized.",status:"discussion",summary:null,tasks:[],decision:null,active:null,events:[],error:null,dialogue:dialogue.empty()};
   dialogueJob(s,b.message,false);const id=await db("rpc/spydr_v1_create_mission","POST",{p_owner:own,p_state:s});if(!uuid(id))throw err(409,"Workspace has reached its mission limit.");
-  const r=await get(id,own);return clean(active()?r:await fallback(r,"connector_not_configured"));
+  const r=await get(id,own);return clean(!r.state.localInference||active()?r:await fallback(r,"connector_not_configured"));
  }
  const r=await get(b.id,own),s=clone(r.state);if(!s.dialogue)throw err(409,"Not a strategic discussion.");
  if(b.action==="dialogue-get")return clean(r);
  if(!Number.isInteger(b.version)||b.version!==r.version)throw err(409,"Discussion changed. Refresh before continuing.");
- if(b.action==="dialogue-send"||b.action==="dialogue-retry"){dialogueJob(s,b.message,b.action==="dialogue-retry");const row=await save(r,s);return clean(active()?row:await fallback(row,"connector_not_configured"))}
+ if(b.action==="dialogue-send"||b.action==="dialogue-retry"){dialogueJob(s,b.message,b.action==="dialogue-retry");const row=await save(r,s);return clean(!row.state.localInference||active()?row:await fallback(row,"connector_not_configured"))}
  if(b.action==="dialogue-finalize"){dialogue.finalize(s,b);event(s,"Human finalized mission brief. Planning and execution approval remain separate.");return clean(await save(r,s))}
  if(b.action==="dialogue-cancel"){if(s.dialogue.finalized||s.localInference?.kind!=="dialogue")throw err(409,"No pending discussion reply.");failState(s,s.localInference,"Discussion reply cancelled. Retry or continue.");return clean(await save(r,s))}
  throw err(400,"Unknown dialogue action.");

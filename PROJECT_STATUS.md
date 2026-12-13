@@ -18,3 +18,5 @@
 - 2026-12-13: Workspace V2 design preview in progress on feature/spydr-workspace-v2; production unchanged. Fixture uses synthetic data; remove before production merge. Live authenticated regression and owner approval required.
 
 - 2026-12-13: owner approved V2 and strategic dialogue for production after validation. Candidate uses existing queue/storage, no schema or secret changes. Production verification and authenticated acceptance pending; see release record.
+
+- 2026-12-13: adaptive dialogue release candidate; prior live greeting completed via Qwen. Live latency benchmarking and authenticated acceptance of new dialogue pending. No new credential or schema changes.

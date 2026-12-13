@@ -64,3 +64,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Workspace V2 + Strategic Dialogue — 2026-12-13 KST
 
 - Conversational mission preparation with saved dialogue, Qwen-first replies, editable brief, explicit finalization and separate approval. Quick mission form preserved. Remove public synthetic fixture; retain CI-only browser fixture. See docs/releases/2026-12-13-strategic-dialogue.md.
+
+## Adaptive strategic dialogue — 2026-12-13 KST
+
+- Instant low-risk social replies; automatic context and complexity-aware model budgets; optional brief updates; polished chat, Markdown, real progress and keyboard controls. Existing connector, core orchestration and database unchanged. See docs/releases/2026-12-13-adaptive-strategic-dialogue.md.
