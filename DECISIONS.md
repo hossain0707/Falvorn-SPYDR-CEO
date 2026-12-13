@@ -1,0 +1,18 @@
+# Architecture decision log
+
+Retrospective decisions summarized from actual source, release records and owner-authorized work; not invented meeting minutes. Append new ADRs with date, context, choice, alternatives, tradeoffs and evidence.
+
+| ADR | Decision | Rationale / tradeoff | Evidence |
+| --- | --- | --- | --- |
+| 001 | deploy/production is authoritative; retain legacy root | Preserve live app and historical standalone system; avoid wrong-root deployment | PR #1, reconciliation record |
+| 002 | Native GitHub → Vercel | Reviewed branch previews and automatic main releases; requires correct project and CI checks | PR #2–3 |
+| 003 | Durable local-pull Qwen primary, Groq fallback | Avoid exposing inbound local endpoint; preserve local reasoning and limited cloud backup; connector availability affects latency | PR #4 |
+| 004 | Store mission state in owner-scoped versioned JSON | Reuse existing schema and atomic version checks; bounded histories and explicit recovery; not full event sourcing | api/nexus2.js, DB reference |
+| 005 | Human-controlled finalization and approval | Discussion/planning is not permission to execute; no autonomous external actions | PR #5 |
+| 006 | Frontend V2 preserves execution core and simulator | Improve UX without replacing engine; preview synthetic fixture isolated then removed | PR #5 |
+| 007 | Adaptive budgets and narrowly matched instant replies | Avoid unnecessary inference, preserve substantive reasoning; heuristic rather than a learned classifier | PR #6 |
+| 008 | Dialogue-only explicit thinking and incremental SSE | Improve conversation latency while preserving specialist policy; bridge compatibility and real latency must be measured | PR #7 |
+| 009 | One connector, bounded dialogue priority | Keep local resource use manageable; no preemption; aged jobs regain priority | PR #7 |
+| 010 | Private operational data outside Git | Public code/docs safe for team handover; authorized runtime inspection remains separate | AGENTS.md, SECURITY.md |
+
+All are current unless superseded by a dated ADR. No production model replacement approved. No secret values or personal/customer data in decisions.

@@ -1,0 +1,67 @@
+# Current architecture — production runtime
+
+Authoritative code: [deploy/production](deploy/production/). Reference baseline f83a0ebca23475a1e610328ab47badd2a07c55eb, audited 2026-12-14 KST. Root Python/SQLite implementation is historical and separate.
+
+```mermaid
+flowchart TD
+    H[Human owner] --> W[Workspace V2]
+    W --> A[Same-origin Vercel APIs]
+    A --> AUTH[Supabase Auth and allowlist]
+    A --> DB[Owner-scoped mission JSON and version]
+    DB --> Q[Durable inference queue]
+    Q --> C[Windows outbound connector]
+    C --> L[Local bridge / vLLM / Qwen 27B]
+    L --> C
+    C --> A
+    Q --> S[Conditional Supabase scheduler]
+    S --> A
+    A --> G[Groq fallback with quota reservation]
+    A --> V[Structured validation and saved results]
+    V --> DB
+    DB --> W
+    W --> R[Report studio and exports]
+```
+
+## Component map
+
+| Path | Responsibility |
+| --- | --- |
+| deploy/production/index.html, entry.*, showcase.html, demo*, public-* | Public entry and browser-only simulation; preserve |
+| workspace.html, workspace-ui.js/css | Shell and boot |
+| workspace-core.js | Session, mission actions, dialogue composer and polling |
+| workspace-v2.js/css | Nine workspace views, status summaries, theme |
+| workspace-nexus1.js, workspace-provider-core.js | Legacy and expanded execution controls |
+| workspace-report-lib.js, workspace-report-studio.js | Safe text/Markdown rendering and export |
+| api/workspace.js, api/nexus.js | Same-origin route wrappers; durable dispatch with cloud compatibility |
+| api/nexus2.js | Durable scheduling, claim/lease, heartbeat, validation, fallback, orchestration |
+| api/_strategic-dialogue.js | Conversation intent/budget, context, brief, finalization |
+| api/_inference-telemetry.js | Bounded queue priority and measurements |
+| api/_provider-workspace.js, api/_nexus-original.js | Standard/legacy domain and compatibility logic |
+| api/_model-provider*.js, api/_model-reliability.js, api/_provider-nexus*.js, api/_nexus2* | Existing cloud/HTTPS compatibility routes and validators |
+| connectors/spydr_qwen_connector.py | Outbound Python worker, fixed endpoints, local inference, heartbeat, optional SSE |
+| supabase/migrations/ | Versioned DB changes; reconstructed recovery references in docs/database |
+| tests/, scripts/, .github/workflows/quality.yml | Offline regression, browser smoke, CI |
+
+Workspace file paths above are relative to deploy/production unless specified.
+
+## Lifecycle
+
+Discussion starts as a saved owner-scoped mission row, with no specialist work. An exact social phrase may get a labeled deterministic reply. Substantive dialogue enqueues a model job, temporarily sets planning while pending, and returns to discussion after validated reply. A null brief update preserves the current brief. Finalize requires explicit confirmation and creates draft; plan generation creates awaiting_approval; approval creates approved; starting standard execution or expanded Nexus execution is separate. Completed tasks remain persisted. Clarifications, exhausted budgets and errors can halt further execution.
+
+For Nexus 2, root departments and bounded children are nodes in state.nexus2. An approved run selects a runnable node, locks it, enqueues a wave, validates results, records shared findings, then releases the lock. A node can delegate, consult a completed peer, request human clarification, produce a result or enter review/merge/revise. Only one job is processed by the intended single connector at a time; no claim of distributed global concurrency lock.
+
+## Data contract
+
+Supabase tables public.spydr_v1_missions (UUID, owner_id, state JSONB, version, timestamps) and public.spydr_v1_usage (owner, UTC date, calls). Owner-scoped server reads and version-checked writes. RLS and service-role-only storage access are documented in the recovered schema reference. RPCs reserve cloud usage and cap creation at 30 missions per owner. Discussions count as missions.
+
+Key mission fields: title, objective, status, decision, summary, tasks, events; optional dialogue, nexus, nexus2, localInference, lastInference, inferenceAttempts, inferenceHistory. localInference stores request, job ID, kind, node, status, creation/deadline, claim timestamp, lease and heartbeat, optional provisional reply. Lease/version checks reject stale writes. On validated completion it is removed and result/telemetry saved. History is bounded (latest 30 inference records; event history bounded separately). Private mission content is never Git history.
+
+## Routing and timing
+
+Durable mode is active only when required live configuration and dedicated worker token are present. Qwen primary, Groq fallback; 30-minute job deadline, old worker polls 5 s, v2 3 s, heartbeat 20 s, stale heartbeat 120 s. Scheduler checks pending jobs conditionally every minute; queued jobs older than 90 s may fall back when no healthy job is running. New chat jobs prioritized between jobs; aged queued jobs at 180 s regain FIFO priority. Groq cap 10 calls per owner / 25 globally per UTC day; local work does not reserve this cap. Explicit content-filter response does not trigger fallback. Inference time and queue time differ.
+
+Dialogue quick/standard/deep budgets 1024/2048/4096 tokens; v2 requests thinking off/off/on. Context preserves latest eight substantive messages, older user requirements and current brief; older assistant details can be omitted. SSE exposes only decoded leading reply field as provisional content; final schema validated. Buffered bridge compatibility is supported. Groq streaming not implemented; actual option acceptance and timing require live measurement. The request-average tokens/s metric is not raw GPU decode throughput.
+
+## Trust and scope
+
+Supabase Auth with invited confirmed users; separate connector and scheduler credentials, fixed outbound endpoints, TLS, no new inbound port. Human approval is mandatory. Model text is untrusted; agents cannot browse, send email, transact or run arbitrary shell commands. Public demo is simulated; no production credentials in previews. Read [docs/SECURITY.md](docs/SECURITY.md) and [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
