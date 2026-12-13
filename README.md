@@ -10,6 +10,7 @@ Read [AGENTS.md](AGENTS.md), [HANDOVER.md](HANDOVER.md) and [PROJECT_STATUS.md](
 
 | Resource | Purpose |
 | --- | --- |
+| [PRODUCT_VISION.md](PRODUCT_VISION.md) | Main product goal and continuous operating model |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Current components, API and data flow |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current runtime baseline, verified capabilities and blockers |
 | [HANDOVER.md](HANDOVER.md) | New developer / new chat continuation guide |
@@ -26,6 +27,10 @@ Read [AGENTS.md](AGENTS.md), [HANDOVER.md](HANDOVER.md) and [PROJECT_STATUS.md](
 | [Database](docs/database/README.md) | Schema and migration references |
 | [Release records](docs/releases/) | Append-only release evidence |
 | [Historical standalone README](docs/legacy/README.md) | Original Python/SQLite application |
+
+## Long-term product goal
+
+SPYDR is evolving toward a persistent, human-supervised business and project operating system: one owner, multiple independent organizations and projects, a continuous AI CEO, dynamic workforce, authorized tools, automation, measured outcomes and ongoing improvement. See [PRODUCT_VISION.md](PRODUCT_VISION.md) for the authoritative target and phased acceptance gates. These are planned capabilities, not claims about today's production.
 
 ## Current product
 

@@ -22,3 +22,6 @@ Dated, append-only engineering evidence index. This is a retrospective reconstru
 - Relevant ADR and release links; no secrets, prompts, private mission content or fabricated measurements.
 
 Use this index plus the detailed release notes; Git history records actual diffs. Update PROJECT_STATUS for current state, not merely append another contradictory pending entry.
+
+## 2026-12-14 — Product vision clarified
+Owner requested recording the continuous, multi-business/project operating system direction. Added PRODUCT_VISION.md and aligned README, roadmap, plans, status, developer instructions and decisions. Documentation only; no runtime changes. See [vision record](docs/releases/2026-12-14-continuous-business-os-vision.md).

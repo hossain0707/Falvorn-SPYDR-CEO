@@ -16,3 +16,18 @@ Prioritized 2026-12-14 KST. These are proposed tasks, not authorization to imple
 | P10 | P2 | Enterprise readiness | Design RBAC/SSO, evidence verification and external action permissions separately |
 
 No NEXUS-100 integration or external action capability is part of the current authorized work. Public demo changes need explicit scope. See PROJECT_STATUS for verified work and blockers.
+
+## Strategic product roadmap — 2026-12-14
+
+The main goal is recorded in [PRODUCT_VISION.md](PRODUCT_VISION.md). Existing P01–P10 remain open or subject to verification; the following are future scope, not work authorization. Prioritize a bounded persistent CEO review before adding real external execution.
+
+| ID | Phase | Planned work |
+| --- | --- | --- |
+| OS01 | 1 | Persistent CEO and next-mission review loop |
+| OS02 | 2 | Independent businesses/projects and scoped goals |
+| OS03 | 3 | Tool registry, authorization and permission engine |
+| OS04 | 4 | Durable scheduled/event-triggered automations |
+| OS05 | 5 | Organizational memory and outcome monitoring |
+| OS06 | 6 | Continuous improvement and portfolio coordination |
+
+See product vision for acceptance gates. No implementation, migration, model switch or integration authorization is implied.
