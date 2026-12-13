@@ -48,3 +48,6 @@ jobs:
           name: workspace-v2-preview-screenshots
           path: workspace-v2-*.png
           if-no-files-found: ignore
+
+      - name: Test durable strategic dialogue
+        run: node --test tests/strategic_dialogue.test.cjs

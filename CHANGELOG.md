@@ -60,3 +60,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 ## Workspace V2 design preview — 2026-12-13 KST
 
 - Frontend-only redesign branch; separate read-only fixture for review. No production deployment or backend changes. See docs/releases/2026-12-13-workspace-v2-preview.md.
+
+## Workspace V2 + Strategic Dialogue — 2026-12-13 KST
+
+- Conversational mission preparation with saved dialogue, Qwen-first replies, editable brief, explicit finalization and separate approval. Quick mission form preserved. Remove public synthetic fixture; retain CI-only browser fixture. See docs/releases/2026-12-13-strategic-dialogue.md.
