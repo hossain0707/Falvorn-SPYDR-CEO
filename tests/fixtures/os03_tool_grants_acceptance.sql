@@ -41,6 +41,17 @@ begin
  raise exception 'Resource modification allowed';
  exception when insufficient_privilege then null; end;
  assert (select status='completed' and receipt is not null from public.spydr_v3_tool_grants where id=g);
+ -- 1 already claimed today. Ten claims total; additional claim must fail.
+ for i in 1..9 loop
+  insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource) values(gen_random_uuid(),own,a,ma,'npm.public_package_metadata','example') returning id into g2;
+  update public.spydr_v3_tool_grants set status='claimed',claimed_at=now() where id=g2;
+ end loop;
+ insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource) values(gen_random_uuid(),own,a,ma,'crossref.public_doi_metadata','10.1000/example') returning id into g2;
+ begin
+  update public.spydr_v3_tool_grants set status='claimed',claimed_at=now() where id=g2;
+  raise exception 'Workspace daily claim cap bypass';
+ exception when check_violation then null; end;
+ assert (select count(*) from public.spydr_v3_tool_grants where organization_id=a and claimed_at is not null)=10;
 end $$;
 reset role;
 do $$ begin

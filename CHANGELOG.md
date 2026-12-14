@@ -121,3 +121,7 @@ OS03-03: durable Nexus specialist model can request one allowlisted tool with ex
 
 ## OS03-04 reviewed REST registry and budgets
 OS03-04: reviewed REST adapter registry for GitHub, npm package metadata and Crossref research DOI metadata. Fixed hosts/GET, strict resource normalization, bounded projected data, no credentials or arbitrary endpoints. Model and owner permissions use registered tool IDs; UI offers three tools. DB trigger enforces daily issued-grant caps (20/workspace,60/owner,200/global) and claimed-attempt caps (10/30/50) under advisory lock, rechecks approved mission on claim. Candidate regression and disposable DB tests pending. No production migration. OAuth, MCP, real live sandbox and uncertain-claim recovery remain outstanding; hardcoded reviewed adapters are intentional safety boundary, not universal arbitrary API support.
+
+
+## OS03-04 verification correction
+OS03-04 correction: previous CI 49294649185 database passed; frontend contract failed because the reviewed new API module was not explicitly allowlisted. Added only _tool-adapters.js to guard; no weakening for other modules. Added actual DB quota-exhaustion test, accounting indexes, and owner-confirmed stale claim recovery (terminal uncertain receipt after two minutes, no re-execution). New CI pending. No production mutations.

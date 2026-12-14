@@ -24,6 +24,8 @@ create table public.spydr_v3_tool_grants(
  or (status='revoked' and claimed_at is null and finished_at is not null and receipt is null)
  or (status in ('completed','failed') and claimed_at is not null and finished_at is not null and receipt is not null and jsonb_typeof(receipt)='object' and octet_length(receipt::text)<=4096))
 );
+create index spydr_v3_tool_grants_created_idx on public.spydr_v3_tool_grants(created_at);
+create index spydr_v3_tool_grants_claimed_idx on public.spydr_v3_tool_grants(claimed_at) where claimed_at is not null;
 create index spydr_v3_tool_grants_scope_idx on public.spydr_v3_tool_grants(owner_id,organization_id,mission_id,created_at desc);
 alter table public.spydr_v3_tool_grants enable row level security;
 revoke all on public.spydr_v3_tool_grants from public,anon,authenticated,service_role;

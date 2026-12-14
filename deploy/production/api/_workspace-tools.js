@@ -5,7 +5,7 @@ const org=require("./_organizations");
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const uuid=v=>{if(typeof v!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v))throw fail(400,"Invalid ID.");return v.toLowerCase()};
 const adapters=require("./_tool-adapters"),tool=adapters.git,registry=adapters.registry;
-const actions=new Set(["tool-list","tool-suggestions","tool-grants","tool-grant","tool-execute","tool-revoke","tool-decline"]);
+const actions=new Set(["tool-list","tool-suggestions","tool-grants","tool-grant","tool-execute","tool-revoke","tool-decline","tool-recover"]);
 const fields="id,mission_id,tool_id,resource,status,created_at,expires_at,claimed_at,finished_at,receipt";
 const table="spydr_v3_tool_grants";
 function resource(v){return adapters.normalize(tool,v)}
@@ -72,6 +72,12 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  }
  const grant=uuid(b.grantId),match=filter+"&id=eq."+grant;
  if(b.action==="tool-revoke")return{grant:exact(await db(match+"&status=eq.ready&select="+fields,"PATCH",{status:"revoked",finished_at:new Date().toISOString()}))};
+ if(b.action==="tool-recover"){
+  // An interrupted claim is NOT proof of failure or success. Never reopen it.
+  const cutoff=new Date(Date.now()-120000).toISOString();
+  const saved=exact(await db(match+"&status=eq.claimed&claimed_at=lt."+encodeURIComponent(cutoff)+"&select="+fields,"PATCH",{status:"failed",finished_at:new Date().toISOString(),receipt:{error:"Execution outcome uncertain after interrupted claim; no success asserted and no automatic retry."}}));
+  return{grant:saved};
+ }
  if(b.action!=="tool-execute")throw fail(400,"Unknown tool action.");
  if(!approved(row))throw fail(409,"Mission approval is required for execution.");
  const claimed=exact(await db(match+"&status=eq.ready&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select="+fields,"PATCH",{status:"claimed",claimed_at:new Date().toISOString()}));
