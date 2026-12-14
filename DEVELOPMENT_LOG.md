@@ -45,3 +45,7 @@ OS02 workspace UI candidate: feature-gated selector, explicit workspace creation
 
 ## OS02 database and resource policy increment — 2026-12-14
 OS02 database and resource policy candidate (2026-12-14 KST): canonical immutable mission scope enforced with generated UUID/composite FK and trigger; separate workspace daily local and cloud attempt budgets (defaults 100 local/3 Groq, user-selected at creation, existing owner/global cloud caps retained); transactionally reserved per job/provider before inference; external tools explicitly denied. Shared physical GPU and owner cap remain, no dollar budget or external grants. Scoped mutations require enabled durable mode, including after feature rollback. Added isolated PostgreSQL 16 CI acceptance using synthetic data; no production schema/config changed. Exact-head CI pending. Prior UI CI 49283387586 passed.
+
+
+## OS02 scope and budget bypass hardening — 2026-12-14
+OS02 defense-in-depth: existing cloud-only scheduler ignores scoped missions, workspace access still checks membership when worker secret is missing, external GitHub metadata action denied for scoped missions, explicit route regression tests prove budget denial cannot dispatch a provider call. Previous full CI 49284100235 and isolated PostgreSQL job passed; preview dpl_578dsP4vA8fSn89FQxbFLBG9eG9o READY. New exact-head checks pending. No production migration or model switch.

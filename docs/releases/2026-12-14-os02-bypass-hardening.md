@@ -1,0 +1,4 @@
+# OS02 scope and budget bypass hardening
+OS02 defense-in-depth: existing cloud-only scheduler ignores scoped missions, workspace access still checks membership when worker secret is missing, external GitHub metadata action denied for scoped missions, explicit route regression tests prove budget denial cannot dispatch a provider call. Previous full CI 49284100235 and isolated PostgreSQL job passed; preview dpl_578dsP4vA8fSn89FQxbFLBG9eG9o READY. New exact-head checks pending. No production migration or model switch.
+
+Base 9506b3e0f325e309a45f0c79e81809f72f0aadf4. Production remains b4400e781601d3601e07ceaa327aba75ccd6194a / dpl_Gown1mgsWQdoQUWVcMk17cJ2sCRR. Changes intentionally limited to durable dispatch, old scheduler exclusion, scoped API tests and explicit test contract allowance. Legacy unscoped scheduler preserved. Authenticated live acceptance, migration inspection and approval remain release gates.
