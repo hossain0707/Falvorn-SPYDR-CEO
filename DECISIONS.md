@@ -22,3 +22,7 @@ Keep Nexus 2 as mission execution foundation; plan a persistent CEO/business lif
 
 ### ADR 012 — OS02 staged foundation (2026-12-14)
 Use a separate service-only organization registry with stable IDs rather than labels or fake missions. Preserve old mission rows; assign new drafts server-side, inherit continuity lineage. Keep feature disabled until isolated database and full-route isolation review. Existing owner-global caps and legacy routes retained in this increment; not a security boundary between workspaces.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.

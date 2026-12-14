@@ -53,3 +53,7 @@ PR #10 merged at b4400e781601d3601e07ceaa327aba75ccd6194a; Vercel production ali
 
 ## OS02 foundation candidate — 2026-12-14
 Feature branch only; owner-bound workspace registry and scoped draft/list API, disabled by default. SQL design not applied; no UI selector, full workspace enforcement, budgets, permissions or live verification yet. OS03–OS06 pending. See docs/releases/2026-12-14-os02-foundation.md.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.

@@ -71,3 +71,7 @@ Optional state.continuity stores schema, enabled, attempts, status, reviewId, so
 
 ## OS02 foundation candidate
 Optional state.organizationId identifies a registered owner-bound workspace for new scoped drafts; follow-up drafts inherit parent scope. The new organization-* API uses verified owner identity and scoped filters. SPYDR_ENABLE_ORGANIZATIONS must explicitly equal true; SQL registry design is not applied. Legacy routes still intentionally expose owner-wide missions and no workspace-specific resource or permission enforcement exists yet. This is not the Phase 2 isolation gate.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.

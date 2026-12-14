@@ -33,3 +33,7 @@ Owner authorized sequential roadmap development. Added persistent review domain,
 Verified PR #10, exact-head CI and live Vercel alias. Started feature/os02-workspace-foundation from b4400e781601d3601e07ceaa327aba75ccd6194a; see docs/releases/2026-12-14-os02-foundation.md for implementation, pending tests and remaining gates.
 
 OS02 initial CI 49146150854 failed at the historical frontend backend allowlist; all earlier steps passed, downstream tests skipped. Commit ee2884444fb4478b7fe2c55a78ac056bb959ca00 adds only the reviewed _organizations.js path. Expanded mocked tests for two same-owner workspaces and quota/confirmation. Exact-head CI and preview verification pending. UI and full route isolation still pending.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.

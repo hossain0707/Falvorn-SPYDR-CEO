@@ -10,6 +10,20 @@ const actions=new Set(["organization-list","organization-create","organization-m
 const fields="id,name,kind,goal,created_at";
 function publicMission(r){return{id:r.id,state:r.state,version:r.version,updated_at:r.updated_at}}
 function inherit(parent,child){if(parent.organizationId!==undefined)child.organizationId=id(parent.organizationId);return child}
+async function membership(db,owner,scope){
+ const own=id(owner),key=id(scope);
+ const records=await db("spydr_v2_organizations?id=eq."+key+"&owner_id=eq."+own+"&select="+fields+"&limit=1");
+ if(!Array.isArray(records)||records[0]?.id!==key)throw fail(404,"Workspace not found.");
+ return records[0];
+}
+// The same owner may deliberately use the portfolio, but a mission action must
+// identify its exact workspace. Missing scope never authorizes a scoped mission.
+async function assertMissionScope(db,owner,row,requested){
+ const actual=row.state?.organizationId;
+ if(actual===undefined){if(requested!=null)throw fail(404,"Mission not found in workspace.");return}
+ if(requested==null||id(requested)!==id(actual))throw fail(404,"Mission not found in workspace.");
+ await membership(db,owner,actual);
+}
 async function handle(db,owner,b){
  const own=id(owner);
  if(b.action==="organization-list"){
@@ -26,8 +40,7 @@ async function handle(db,owner,b){
  }
  if(!actions.has(b.action))throw fail(400,"Unknown workspace operation.");
  const scope=id(b.organizationId);
- const records=await db("spydr_v2_organizations?id=eq."+scope+"&owner_id=eq."+own+"&select="+fields+"&limit=1");
- if(!Array.isArray(records)||records[0]?.id!==scope)throw fail(404,"Workspace not found.");
+ await membership(db,own,scope);
  if(b.action==="organization-missions"){
   const rows=await db("spydr_v1_missions?owner_id=eq."+own+"&state->>organizationId=eq."+scope+"&select=id,state,version,updated_at&order=updated_at.desc&limit=30");
   return{missions:rows.filter(r=>r.state?.organizationId===scope).map(publicMission)};
@@ -39,4 +52,4 @@ async function handle(db,owner,b){
  if(typeof created!=="string"||!UUID.test(created))throw fail(503,"Draft creation outcome uncertain; refresh workspace.");
  return{id:created,state};
 }
-module.exports={actions,handle,inherit};
+module.exports={actions,handle,inherit,membership,assertMissionScope};

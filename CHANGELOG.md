@@ -85,3 +85,7 @@ This is a retrospective reconciliation record, not a new feature deployment. The
 
 ## OS02 workspace foundation candidate — 2026-12-14 KST
 - Added disabled-by-default owner-bound workspace registry and scoped draft/list API, continuity scope inheritance, SQL design candidate and mocked regression tests. No production changes or full business isolation claim.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.

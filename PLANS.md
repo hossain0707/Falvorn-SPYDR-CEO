@@ -37,3 +37,7 @@ Phase 1 candidate: opt-in durable CEO completion review, evidence references, bo
 
 ## OS01 release / OS02 first increment — 2026-12-14
 OS01 merged PR #10; exact PR and main CI passed, production READY, live authenticated test pending. OS02 foundation candidate provides disabled-by-default owner-bound registry plus scoped list/draft and inherited lineage. Before release: isolated DB migration validation, scoped strategic dialogue and all workspace UI/views, authorization checks across all relevant routes, separate resources/budgets and two-domain acceptance. OS03–OS06 remain planned.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.
