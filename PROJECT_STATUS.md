@@ -1,5 +1,10 @@
 # SPYDR — current project status
 
+## Latest verified release: OS02
+OS02 production release — 2026-12-14 KST. Owner authorized release. PR #11 merged at 882641d4927064981d80d2471af5b5a50582f63c; production alias READY at dpl_2dLdsrmi3dXRtAhDXKFibeg7z1bQ. Exact candidate CI 49284461984 passed (both jobs), main CI 49285689441 passed at audit. Migration 20261214122436 spydr_os02_workspace_release applied with restricted same-database pre-migration snapshot and transactional preservation check. First migration attempt failed SQL syntax; catalog verified no changes, corrected quoting and reapplied successfully. All existing mission rows preserved exactly at post-migration verification. Production-only SPYDR_ENABLE_ORGANIZATIONS=true. Live workspace and Nexus 2 health returned HTTP 200, ready, storage verified, organizations enabled; workspace HTML contains selector and creation dialog. Local Qwen primary configured, Groq fallback configured; actual live inference and authenticated two-domain acceptance not verified. No external grants. Free plan lacks automatic backup; snapshot is not a full off-site backup. Retain restricted snapshot pending owner-reviewed backup/retention decision; do not restore it over newer data. Rollback: before any scoped missions, prior deployment dpl_Gown1mgsWQdoQUWVcMk17cJ2sCRR is compatible with unscoped rows; after scoped rows exist, do not revert to old application code that lacks scope guards. Prefer disabling feature on OS02-capable code or forward fix; retain DB constraints and ledger. OS03–OS06 remain planned.
+
+All earlier status sections below are historical checkpoints, not current release state.
+
 Last engineering audit: 2026-12-14 KST. This section is a dated runtime verification anchor, not a real-time dashboard. A documentation-only merge can create another deployment ID with identical application source; check GitHub main, Vercel production alias and the handover PR for the actual latest deployment.
 
 ## Verified runtime baseline
