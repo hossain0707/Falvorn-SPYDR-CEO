@@ -68,3 +68,22 @@ Supabase Auth with invited confirmed users; separate connector and scheduler cre
 
 ## OS01 candidate state contract
 Optional state.continuity stores schema, enabled, attempts, status, reviewId, source task references, assessment, proposal, and childId. Review uses localInference.kind ceo-review and temporarily planning, returns completed with reports retained. Child state.continuitySource identifies parentId/reviewId; explicit one-shot creation claim plus owner-scoped reconciliation; no automatic retry on ambiguous response. See docs/releases/2026-12-14-os01-continuous-ceo.md for limits. This is a candidate, not evidence of deployment.
+
+## OS02 foundation candidate
+Optional state.organizationId identifies a registered owner-bound workspace for new scoped drafts; follow-up drafts inherit parent scope. The new organization-* API uses verified owner identity and scoped filters. SPYDR_ENABLE_ORGANIZATIONS must explicitly equal true; SQL registry design is not applied. Legacy routes still intentionally expose owner-wide missions and no workspace-specific resource or permission enforcement exists yet. This is not the Phase 2 isolation gate.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.
+
+
+## OS02 workspace interface increment — 2026-12-14
+OS02 workspace UI candidate: feature-gated selector, explicit workspace creation and quick-draft confirmation, scoped strategic dialogue, mission actions, and list-based views. Scope changes invalidate cached view data and in-flight responses; owner-wide portfolio retained. Synthetic browser fixture expanded for two scopes, creation and draft. No production enablement or DB migration. Exact-head CI and authenticated live acceptance pending.
+
+
+## OS02 database and resource policy increment — 2026-12-14
+OS02 database and resource policy candidate (2026-12-14 KST): canonical immutable mission scope enforced with generated UUID/composite FK and trigger; separate workspace daily local and cloud attempt budgets (defaults 100 local/3 Groq, user-selected at creation, existing owner/global cloud caps retained); transactionally reserved per job/provider before inference; external tools explicitly denied. Shared physical GPU and owner cap remain, no dollar budget or external grants. Scoped mutations require enabled durable mode, including after feature rollback. Added isolated PostgreSQL 16 CI acceptance using synthetic data; no production schema/config changed. Exact-head CI pending. Prior UI CI 49283387586 passed.
+
+
+## OS02 scope and budget bypass hardening — 2026-12-14
+OS02 defense-in-depth: existing cloud-only scheduler ignores scoped missions, workspace access still checks membership when worker secret is missing, external GitHub metadata action denied for scoped missions, explicit route regression tests prove budget denial cannot dispatch a provider call. Previous full CI 49284100235 and isolated PostgreSQL job passed; preview dpl_578dsP4vA8fSn89FQxbFLBG9eG9o READY. New exact-head checks pending. No production migration or model switch.

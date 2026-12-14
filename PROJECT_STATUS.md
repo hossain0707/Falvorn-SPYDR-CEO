@@ -48,5 +48,24 @@ Historical status file from the pre-handover commit is preserved at [docs/legacy
 ## Product direction update — 2026-12-14
 The owner clarified the primary goal: continuous management of multiple businesses, projects and ideas rather than one-off reports. [PRODUCT_VISION.md](PRODUCT_VISION.md) records the target and six future phases. [PLANS.md](PLANS.md) tracks OS01–OS06. Current runtime capabilities and unresolved verification remain unchanged. No new business OS feature is deployed by this documentation update.
 
-## OS01 candidate — 2026-12-14
-Persistent CEO review candidate in feature/os01-continuous-ceo. No automatic external actions, no unapproved follow-up, no DB schema changes. Existing live runtime baseline remains until verified merge. See docs/releases/2026-12-14-os01-continuous-ceo.md. OS02–OS06 not implemented.
+## OS01 production release — 2026-12-14
+PR #10 merged at b4400e781601d3601e07ceaa327aba75ccd6194a; Vercel production alias verified READY at dpl_Gown1mgsWQdoQUWVcMk17cJ2sCRR. PR CI 49144576972 and main CI 49144658784 passed. Live authenticated review/create remains untested. Earlier runtime baseline above is historical. Rollback dpl_E62SLkQR2EiAUwrghQVBVJK7fAK4.
+
+## OS02 foundation candidate — 2026-12-14
+Feature branch only; owner-bound workspace registry and scoped draft/list API, disabled by default. SQL design not applied; no UI selector, full workspace enforcement, budgets, permissions or live verification yet. OS03–OS06 pending. See docs/releases/2026-12-14-os02-foundation.md.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.
+
+
+## OS02 workspace interface increment — 2026-12-14
+OS02 workspace UI candidate: feature-gated selector, explicit workspace creation and quick-draft confirmation, scoped strategic dialogue, mission actions, and list-based views. Scope changes invalidate cached view data and in-flight responses; owner-wide portfolio retained. Synthetic browser fixture expanded for two scopes, creation and draft. No production enablement or DB migration. Exact-head CI and authenticated live acceptance pending.
+
+
+## OS02 database and resource policy increment — 2026-12-14
+OS02 database and resource policy candidate (2026-12-14 KST): canonical immutable mission scope enforced with generated UUID/composite FK and trigger; separate workspace daily local and cloud attempt budgets (defaults 100 local/3 Groq, user-selected at creation, existing owner/global cloud caps retained); transactionally reserved per job/provider before inference; external tools explicitly denied. Shared physical GPU and owner cap remain, no dollar budget or external grants. Scoped mutations require enabled durable mode, including after feature rollback. Added isolated PostgreSQL 16 CI acceptance using synthetic data; no production schema/config changed. Exact-head CI pending. Prior UI CI 49283387586 passed.
+
+
+## OS02 scope and budget bypass hardening — 2026-12-14
+OS02 defense-in-depth: existing cloud-only scheduler ignores scoped missions, workspace access still checks membership when worker secret is missing, external GitHub metadata action denied for scoped missions, explicit route regression tests prove budget denial cannot dispatch a provider call. Previous full CI 49284100235 and isolated PostgreSQL job passed; preview dpl_578dsP4vA8fSn89FQxbFLBG9eG9o READY. New exact-head checks pending. No production migration or model switch.

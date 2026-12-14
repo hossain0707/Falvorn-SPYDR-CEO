@@ -34,3 +34,18 @@ See product vision for acceptance gates. No implementation, migration, model swi
 
 ## OS01 implementation increment — 2026-12-14
 Phase 1 candidate: opt-in durable CEO completion review, evidence references, bounded retry, proposal confirmation and linked follow-up draft. See docs/releases/2026-12-14-os01-continuous-ceo.md. Isolated preview and live acceptance required. Phases 2–6 remain planned; no new integration or migration authorized by this increment.
+
+## OS01 release / OS02 first increment — 2026-12-14
+OS01 merged PR #10; exact PR and main CI passed, production READY, live authenticated test pending. OS02 foundation candidate provides disabled-by-default owner-bound registry plus scoped list/draft and inherited lineage. Before release: isolated DB migration validation, scoped strategic dialogue and all workspace UI/views, authorization checks across all relevant routes, separate resources/budgets and two-domain acceptance. OS03–OS06 remain planned.
+
+
+## OS02 scope enforcement increment — 2026-12-14
+OS02 scope enforcement increment (2026-12-14 KST): when feature enabled, workspace mission IDs require matching scope and registry membership before dispatch/delegation; scoped list/create and dialogue-start supported; continuity reconciliation checks scope. Portfolio list stays intentionally owner-wide. Existing unscoped rows unchanged. No migration, deployment enablement, model switch or external actions. Tests added; exact-head CI pending. UI must supply scope before activation.
+
+
+## OS02 workspace interface increment — 2026-12-14
+OS02 workspace UI candidate: feature-gated selector, explicit workspace creation and quick-draft confirmation, scoped strategic dialogue, mission actions, and list-based views. Scope changes invalidate cached view data and in-flight responses; owner-wide portfolio retained. Synthetic browser fixture expanded for two scopes, creation and draft. No production enablement or DB migration. Exact-head CI and authenticated live acceptance pending.
+
+
+## OS02 database and resource policy increment — 2026-12-14
+OS02 database and resource policy candidate (2026-12-14 KST): canonical immutable mission scope enforced with generated UUID/composite FK and trigger; separate workspace daily local and cloud attempt budgets (defaults 100 local/3 Groq, user-selected at creation, existing owner/global cloud caps retained); transactionally reserved per job/provider before inference; external tools explicitly denied. Shared physical GPU and owner cap remain, no dollar budget or external grants. Scoped mutations require enabled durable mode, including after feature rollback. Added isolated PostgreSQL 16 CI acceptance using synthetic data; no production schema/config changed. Exact-head CI pending. Prior UI CI 49283387586 passed.
