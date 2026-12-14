@@ -24,7 +24,7 @@ function settle(state,requestId,status,receipt){
  if(!["completed","failed","revoked","declined","expired"].includes(status))return false;
  const n=state.nexus2?.nodes?.find(n=>n.status==="tool_waiting"&&n.toolRequest?.status==="pending"&&n.toolRequest.id===requestId);
  if(!n||state.status!=="nexus2_running"||state.decision!=="approved"||state.localInference||state.nexus2.lock)return false;
- n.toolRequest.status=status;n.toolRequest.receipt=receipt||null;n.status="ready";
+ n.toolRequest.status=status;n.toolRequest.receipt=receipt||null;n.status="ready";if(adapters.isPrivate(n.toolRequest.toolId)&&status==="completed")state.privateToolEvidence=true;
  if(state.nexus2.calls>=state.nexus2.budget){state.nexus2.background=false;state.nexus2.error="Tool outcome saved; inference attempt budget exhausted."}
  state.events=[...(state.events||[]),{at:new Date().toISOString(),message:"Tool request "+status+"; specialist can continue from recorded outcome."}].slice(-100);
  return true;
@@ -51,7 +51,7 @@ function suggest(row){
 }
 async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  const own=uuid(owner),scope=uuid(b.organizationId);await org.membership(db,own,scope);
- if(b.action==="tool-list")return{tools:registry};
+ if(b.action==="tool-list")return{tools:adapters.available()};
  const mission=uuid(b.id),row=await getMission(mission,own);
  await org.assertMissionScope(db,own,row,scope);
  if(b.action==="tool-suggestions")return{suggestions:suggest(row)};
@@ -66,6 +66,7 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  if(b.action==="tool-grant"){
   if(!approved(row))throw fail(409,"An approved mission is required.");
   const repo=adapters.normalize(b.toolId,b.resource),grant=uuid(b.requestId);
+  if(adapters.isPrivate(b.toolId)){const active=await require("./_customer-connections").active(db,own,scope);if(!active.some(x=>x.id===repo))throw fail(404,"Active connection not found in this workspace.");}
   const bound=(row.state.nexus2?.nodes||[]).find(n=>n.toolRequest?.id===grant)?.toolRequest;if(bound&&(bound.status!=="pending"||bound.resource!==repo||bound.toolId!==b.toolId))throw fail(409,"Grant does not match pending agent request.");
   // The client-generated request ID prevents duplicate grants on uncertain retries.
   return{grant:exact(await db(table+"?select="+fields,"POST",{id:grant,owner_id:own,organization_id:scope,mission_id:mission,tool_id:b.toolId,resource:repo}))};
@@ -84,10 +85,10 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  // The conditional write must succeed before any provider request. No automatic retry.
  let status="completed",receipt;
  const provider=claimed.tool_id.split(".")[0];
- try{receipt={provider,operation:"GET",result:await adapters.execute(claimed.tool_id,claimed.resource,fetcher)}}catch{status="failed";receipt={provider,operation:"GET",error:"Public metadata lookup failed or response could not be verified."}}
+ try{receipt={provider,operation:claimed.tool_id===adapters.mcpId?"MCP tools/call":"GET",result:await adapters.execute(claimed.tool_id,claimed.resource,fetcher,{db,owner:own,workspace:scope})}}catch{status="failed";receipt={provider,operation:"GET",error:"Public metadata lookup failed or response could not be verified."}}
  // If persistence fails, the grant stays claimed. Never repeat an uncertain request.
  const saved=exact(await db(match+"&status=eq.claimed&select="+fields,"PATCH",{status,receipt,finished_at:new Date().toISOString()}));
  // Receipt is authoritative; the scheduler reconciles it even if this response is lost.
  return{grant:saved};
 }
-module.exports={actions,handle,registry,propose,settle,reconcile,pending};
+module.exports={actions,handle,registry,available:adapters.available,isPrivate:adapters.isPrivate,propose,settle,reconcile,pending};

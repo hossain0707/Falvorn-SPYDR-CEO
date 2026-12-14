@@ -69,8 +69,19 @@ async function callback(db,q,{env=process.env,fetcher=fetch}={}){
   throw fail(409,"Connection was not completed. Return to SPYDR and start a new connection.");
  }
 }
+async function active(db,owner,workspace){if(!configured())return [];const rows=await db(pathFor(owner,workspace)+"&provider=eq."+provider+"&status=eq.active&access_expires_at=gt."+encodeURIComponent(new Date(Date.now()+15000).toISOString())+"&select="+fields+"&limit=10");return rows.map(safe)}
+async function calendarSummary(db,owner,workspace,id,fetcher=fetch){
+ const token=await getAccess(db,owner,workspace,id);
+ const u=new URL("https://www.googleapis.com/calendar/v3/users/me/calendarList");
+ u.search=new URLSearchParams({maxResults:"250",fields:"nextPageToken,items(accessRole,primary)"}).toString();
+ const x=await limitedJson(await fetcher(u.href,{method:"GET",headers:{Authorization:"Bearer "+token,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(8000)}));
+ if(!Array.isArray(x.items)||x.items.length>250)throw Error("Unexpected calendar list");
+ const roles={owner:0,writer:0,reader:0,freeBusyReader:0,other:0};
+ for(const item of x.items){const role=Object.hasOwn(roles,item?.accessRole)?item.accessRole:"other";roles[role]++}
+ return{calendarCountOnPage:x.items.length,accessRoles:roles,primaryPresent:x.items.some(i=>i?.primary===true),partial:!!x.nextPageToken,observedAt:new Date().toISOString()}
+}
 async function getAccess(db,owner,workspace,id,{env=process.env}={}){
  const cfg=settings(env),r=one(await db(pathFor(owner,workspace,id)+"&provider=eq."+provider+"&status=eq.active&access_expires_at=gt."+encodeURIComponent(new Date(Date.now()+15000).toISOString())+"&select=id,owner_id,organization_id,provider,secret_envelope,access_expires_at&limit=1"));
  const token=open(r.secret_envelope,r,cfg.key).accessToken;if(typeof token!=="string")throw fail(409,"Connection expired or unavailable.");return token;
 }
-module.exports={actions,configured,handle,callback,getAccess,seal,open,provider,scope};
+module.exports={actions,configured,handle,callback,getAccess,active,calendarSummary,seal,open,provider,scope};

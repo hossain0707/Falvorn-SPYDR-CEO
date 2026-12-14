@@ -59,7 +59,7 @@ jobs:
         run: node --test tests/organizations.test.cjs
 
       - name: Test workspace tool grants and receipts
-        run: node --test tests/workspace_tools.test.cjs tests/customer_connections.test.cjs
+        run: node --test tests/workspace_tools.test.cjs tests/customer_connections.test.cjs tests/reviewed_mcp.test.cjs
 
   os02-database:
     runs-on: ubuntu-latest

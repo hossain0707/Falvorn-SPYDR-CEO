@@ -6,11 +6,13 @@ create table public.spydr_v3_tool_grants(
  owner_id uuid not null,
  organization_id uuid not null,
  mission_id uuid not null,
- tool_id text not null check(tool_id in ('github.public_repository_metadata','npm.public_package_metadata','crossref.public_doi_metadata')),
+ tool_id text not null check(tool_id in ('github.public_repository_metadata','npm.public_package_metadata','crossref.public_doi_metadata','google.calendar_list_summary','mcp.reviewed_public_lookup')),
  resource text not null check(length(resource)<=160 and (
  (tool_id='github.public_repository_metadata' and resource ~ '^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$' and split_part(resource,'/',2) not in ('.','..'))
  or (tool_id='npm.public_package_metadata' and length(resource)<=120 and resource ~ '^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$')
- or (tool_id='crossref.public_doi_metadata' and resource ~ '^10\.[0-9]{4,9}/[a-z0-9._;()/:+-]+$' and resource !~ '(^|/)\.{1,2}(/|$)'))),
+ or (tool_id='crossref.public_doi_metadata' and resource ~ '^10\.[0-9]{4,9}/[a-z0-9._;()/:+-]+$' and resource !~ '(^|/)\.{1,2}(/|$)')
+ or (tool_id='google.calendar_list_summary' and resource ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+ or (tool_id='mcp.reviewed_public_lookup' and resource ~ '^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$'))),
  status text not null default 'ready' check(status in ('ready','claimed','completed','failed','revoked')),
  created_at timestamptz not null default now(),
  expires_at timestamptz not null default (now()+interval '10 minutes'),
