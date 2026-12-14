@@ -59,7 +59,7 @@ jobs:
         run: node --test tests/organizations.test.cjs
 
       - name: Test workspace tool grants and receipts
-        run: node --test tests/workspace_tools.test.cjs
+        run: node --test tests/workspace_tools.test.cjs tests/customer_connections.test.cjs
 
   os02-database:
     runs-on: ubuntu-latest
@@ -82,6 +82,6 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          for file in tests/fixtures/os02_database_setup.sql docs/database/schema-reference.sql docs/database/os02-organizations-design.sql tests/fixtures/os02_database_acceptance.sql docs/database/os03-tool-grants-design.sql tests/fixtures/os03_tool_grants_acceptance.sql; do
+          for file in tests/fixtures/os02_database_setup.sql docs/database/schema-reference.sql docs/database/os02-organizations-design.sql tests/fixtures/os02_database_acceptance.sql docs/database/os03-tool-grants-design.sql tests/fixtures/os03_tool_grants_acceptance.sql docs/database/os03-customer-connections-design.sql tests/fixtures/os03_customer_connections_acceptance.sql; do
             docker exec -i "$PG_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < "$file"
           done
