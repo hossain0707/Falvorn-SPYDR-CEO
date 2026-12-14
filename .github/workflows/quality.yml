@@ -58,6 +58,9 @@ jobs:
       - name: Test independent workspace foundation
         run: node --test tests/organizations.test.cjs
 
+      - name: Test workspace tool grants and receipts
+        run: node --test tests/workspace_tools.test.cjs
+
   os02-database:
     runs-on: ubuntu-latest
     services:
