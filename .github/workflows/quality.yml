@@ -85,3 +85,13 @@ jobs:
           for file in tests/fixtures/os02_database_setup.sql docs/database/schema-reference.sql docs/database/os02-organizations-design.sql tests/fixtures/os02_database_acceptance.sql docs/database/os03-tool-grants-design.sql tests/fixtures/os03_tool_grants_acceptance.sql docs/database/os03-customer-connections-design.sql tests/fixtures/os03_customer_connections_acceptance.sql; do
             docker exec -i "$PG_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 < "$file"
           done
+
+  os03-public-provider-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Three public read-only provider requests (no credentials or production data)
+        run: node scripts/os03_public_provider_smoke.cjs

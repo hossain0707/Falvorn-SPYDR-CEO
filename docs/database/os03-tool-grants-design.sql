@@ -14,6 +14,7 @@ create table public.spydr_v3_tool_grants(
  or (tool_id='google.calendar_list_summary' and resource ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
  or (tool_id='mcp.reviewed_public_lookup' and resource ~ '^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$'))),
  status text not null default 'ready' check(status in ('ready','claimed','completed','failed','revoked')),
+ auto_execute boolean not null default false,
  created_at timestamptz not null default now(),
  expires_at timestamptz not null default (now()+interval '10 minutes'),
  claimed_at timestamptz,
@@ -32,7 +33,7 @@ create index spydr_v3_tool_grants_scope_idx on public.spydr_v3_tool_grants(owner
 alter table public.spydr_v3_tool_grants enable row level security;
 revoke all on public.spydr_v3_tool_grants from public,anon,authenticated,service_role;
 grant select on public.spydr_v3_tool_grants to service_role;
-grant insert(id,owner_id,organization_id,mission_id,tool_id,resource) on public.spydr_v3_tool_grants to service_role;
+grant insert(id,owner_id,organization_id,mission_id,tool_id,resource,auto_execute) on public.spydr_v3_tool_grants to service_role;
 grant update(status,claimed_at,finished_at,receipt) on public.spydr_v3_tool_grants to service_role;
 create function public.spydr_v3_grant_transition() returns trigger language plpgsql set search_path to 'pg_catalog','public' as $$
 declare day_start timestamptz:=date_trunc('day',now() at time zone 'UTC') at time zone 'UTC';
@@ -47,10 +48,18 @@ begin
     raise exception 'Tool grant daily budget reached' using errcode='23514';
   end if;
   if new.status<>'ready' then raise exception 'Grant must start ready' using errcode='23514'; end if;
+  if new.auto_execute and not exists(
+   select 1 from public.spydr_v1_missions m where m.id=new.mission_id and m.owner_id=new.owner_id and m.organization_scope=new.organization_id and m.state->>'decision'='approved' and m.state->>'status'='nexus2_running'
+   and exists(select 1 from jsonb_array_elements(coalesce(m.state#>'{nexus2,nodes}','[]'::jsonb)) n where n->>'status'='tool_waiting' and n#>>'{toolRequest,status}'='pending' and n#>>'{toolRequest,id}'=new.id::text and n#>>'{toolRequest,toolId}'=new.tool_id and n#>>'{toolRequest,resource}'=new.resource) for share
+  ) then raise exception 'Automatic grant requires exact pending agent request' using errcode='23514'; end if;
  elsif old.status='ready' and new.status='claimed' and old.expires_at>clock_timestamp() then
   perform pg_advisory_xact_lock(hashtextextended('spydr-v3-tool-budget',0));
   if not exists(select 1 from public.spydr_v1_missions m where m.id=new.mission_id and m.owner_id=new.owner_id and m.organization_scope=new.organization_id and m.state->>'decision'='approved' and m.state->>'status' in ('approved','nexus_running','nexus2_running','completed') for share) then
     raise exception 'Mission approval required' using errcode='23514'; end if;
+  if new.auto_execute and not exists(
+   select 1 from public.spydr_v1_missions m where m.id=new.mission_id and m.owner_id=new.owner_id and m.organization_scope=new.organization_id and m.state->>'decision'='approved' and m.state->>'status'='nexus2_running'
+   and exists(select 1 from jsonb_array_elements(coalesce(m.state#>'{nexus2,nodes}','[]'::jsonb)) n where n->>'status'='tool_waiting' and n#>>'{toolRequest,status}'='pending' and n#>>'{toolRequest,id}'=new.id::text and n#>>'{toolRequest,toolId}'=new.tool_id and n#>>'{toolRequest,resource}'=new.resource) for share
+  ) then raise exception 'Agent request is no longer pending' using errcode='23514'; end if;
   if (select count(*) from public.spydr_v3_tool_grants where owner_id=new.owner_id and claimed_at>=day_start)>=30
      or (select count(*) from public.spydr_v3_tool_grants where organization_id=new.organization_id and claimed_at>=day_start)>=10
      or (select count(*) from public.spydr_v3_tool_grants where claimed_at>=day_start)>=50 then

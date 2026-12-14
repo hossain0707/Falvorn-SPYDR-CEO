@@ -41,6 +41,19 @@ begin
  raise exception 'Resource modification allowed';
  exception when insufficient_privilege then null; end;
  assert (select status='completed' and receipt is not null from public.spydr_v3_tool_grants where id=g);
+ begin
+  insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource,auto_execute) values(gen_random_uuid(),own,a,ma,'github.public_repository_metadata','example/project',true);
+  raise exception 'Unbound automatic grant allowed';
+ exception when check_violation then null; end;
+ g2:=gen_random_uuid();
+ update public.spydr_v1_missions set state=state||jsonb_build_object('status','nexus2_running','nexus2',jsonb_build_object('nodes',jsonb_build_array(jsonb_build_object('status','tool_waiting','toolRequest',jsonb_build_object('id',g2,'toolId','github.public_repository_metadata','resource','example/project','status','pending'))))) where id=ma;
+ insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource,auto_execute) values(g2,own,a,ma,'github.public_repository_metadata','example/project',true);
+ update public.spydr_v1_missions set state=jsonb_set(state,'{nexus2,nodes,0,toolRequest,status}','"declined"') where id=ma;
+ begin
+  update public.spydr_v3_tool_grants set status='claimed',claimed_at=now() where id=g2;
+  raise exception 'Declined request automatically executed';
+ exception when check_violation then null; end;
+ update public.spydr_v3_tool_grants set status='revoked',finished_at=now() where id=g2;
  -- 1 already claimed today. Ten claims total; additional claim must fail.
  for i in 1..9 loop
   insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource) values(gen_random_uuid(),own,a,ma,'npm.public_package_metadata','example') returning id into g2;

@@ -1,0 +1,3 @@
+"use strict";
+const a=require("../deploy/production/api/_tool-adapters"),assert=require("node:assert/strict");
+(async()=>{const checks=[["GitHub",a.git,"octocat/Hello-World",r=>assert.equal(r.repository,"octocat/hello-world")],["npm",a.npm,"is-number",r=>assert.equal(r.package,"is-number")],["Crossref",a.doi,"10.1038/nature12373",r=>assert.equal(r.doi,"10.1038/nature12373")]];let failures=0;for(const [name,id,resource,check] of checks){try{const result=await a.execute(id,resource);check(result);console.log("PASS real public provider read: "+name)}catch(e){failures++;console.error("FAILED real public provider read: "+name+" — "+e.message)}}if(failures)process.exitCode=1})()

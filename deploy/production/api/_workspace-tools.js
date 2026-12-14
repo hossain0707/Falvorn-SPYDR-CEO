@@ -6,7 +6,7 @@ const fail=(status,message)=>Object.assign(new Error(message),{status});
 const uuid=v=>{if(typeof v!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v))throw fail(400,"Invalid ID.");return v.toLowerCase()};
 const adapters=require("./_tool-adapters"),tool=adapters.git,registry=adapters.registry;
 const actions=new Set(["tool-list","tool-suggestions","tool-grants","tool-grant","tool-execute","tool-revoke","tool-decline","tool-recover"]);
-const fields="id,mission_id,tool_id,resource,status,created_at,expires_at,claimed_at,finished_at,receipt";
+const fields="id,mission_id,tool_id,resource,status,auto_execute,created_at,expires_at,claimed_at,finished_at,receipt";
 const table="spydr_v3_tool_grants";
 function resource(v){return adapters.normalize(tool,v)}
 function exact(rows){if(!Array.isArray(rows)||rows.length!==1)throw fail(409,"Grant unavailable, expired, already used or revoked.");return rows[0]}
@@ -29,11 +29,12 @@ function settle(state,requestId,status,receipt){
  state.events=[...(state.events||[]),{at:new Date().toISOString(),message:"Tool request "+status+"; specialist can continue from recorded outcome."}].slice(-100);
  return true;
 }
-async function reconcile(db,row,saveMission){
+async function reconcile(db,row,saveMission,fetcher=fetch){
  if(row.state.status!=="nexus2_running"||row.state.decision!=="approved"||row.state.localInference||row.state.nexus2?.lock)return null;
  for(const req of pending(row)){
  const rows=await db(table+"?id=eq."+uuid(req.id)+"&owner_id=eq."+uuid(row.owner_id)+"&organization_id=eq."+uuid(row.state.organizationId)+"&mission_id=eq."+uuid(row.id)+"&select="+fields+"&limit=1");
  const g=rows[0];if(!g||g.tool_id!==req.toolId||g.resource!==req.resource)continue;
+ if(g.status==="ready"&&g.auto_execute===true&&Date.parse(g.expires_at)>Date.now()){try{await executeGrant(db,row,g.id,fetcher);return row}catch(e){if(e.status===409)return null;throw e}}
  const outcome=g.status==="ready"&&Date.parse(g.expires_at)<=Date.now()?"expired":g.status;
  if(!["completed","failed","revoked","expired"].includes(outcome))continue;
  const s=JSON.parse(JSON.stringify(row.state));if(settle(s,req.id,outcome,g.receipt))return saveMission(row,s);
@@ -69,7 +70,8 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
   if(adapters.isPrivate(b.toolId)){const active=await require("./_customer-connections").active(db,own,scope);if(!active.some(x=>x.id===repo))throw fail(404,"Active connection not found in this workspace.");}
   const bound=(row.state.nexus2?.nodes||[]).find(n=>n.toolRequest?.id===grant)?.toolRequest;if(bound&&(bound.status!=="pending"||bound.resource!==repo||bound.toolId!==b.toolId))throw fail(409,"Grant does not match pending agent request.");
   // The client-generated request ID prevents duplicate grants on uncertain retries.
-  return{grant:exact(await db(table+"?select="+fields,"POST",{id:grant,owner_id:own,organization_id:scope,mission_id:mission,tool_id:b.toolId,resource:repo}))};
+  const autoExecute=b.autoExecute===true;if(autoExecute&&!pending(row).some(p=>p.id===grant&&p.resource===repo&&p.toolId===b.toolId))throw fail(409,"Automatic execution requires a matching pending specialist request.");
+  return{grant:exact(await db(table+"?select="+fields,"POST",{id:grant,owner_id:own,organization_id:scope,mission_id:mission,tool_id:b.toolId,resource:repo,auto_execute:autoExecute}))};
  }
  const grant=uuid(b.grantId),match=filter+"&id=eq."+grant;
  if(b.action==="tool-revoke")return{grant:exact(await db(match+"&status=eq.ready&select="+fields,"PATCH",{status:"revoked",finished_at:new Date().toISOString()}))};
@@ -81,6 +83,11 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  }
  if(b.action!=="tool-execute")throw fail(400,"Unknown tool action.");
  if(!approved(row))throw fail(409,"Mission approval is required for execution.");
+ return{grant:await executeGrant(db,row,grant,fetcher,own,scope)};
+}
+async function executeGrant(db,row,grant,fetcher=fetch,own=uuid(row.owner_id),scope=uuid(row.state.organizationId)){
+ if(!approved(row))throw fail(409,"Mission approval is required for execution.");
+ const mission=uuid(row.id),match=table+"?owner_id=eq."+own+"&organization_id=eq."+scope+"&mission_id=eq."+mission+"&id=eq."+uuid(grant);
  const claimed=exact(await db(match+"&status=eq.ready&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select="+fields,"PATCH",{status:"claimed",claimed_at:new Date().toISOString()}));
  // The conditional write must succeed before any provider request. No automatic retry.
  let status="completed",receipt;
@@ -89,6 +96,6 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  // If persistence fails, the grant stays claimed. Never repeat an uncertain request.
  const saved=exact(await db(match+"&status=eq.claimed&select="+fields,"PATCH",{status,receipt,finished_at:new Date().toISOString()}));
  // Receipt is authoritative; the scheduler reconciles it even if this response is lost.
- return{grant:saved};
+ return saved;
 }
 module.exports={actions,handle,registry,available:adapters.available,isPrivate:adapters.isPrivate,propose,settle,reconcile,pending};
