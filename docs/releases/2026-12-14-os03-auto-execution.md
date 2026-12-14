@@ -1,0 +1,5 @@
+# OS03-07 candidate
+
+OS03-07: explicit owner 'Approve & let agent execute' stores one bound automatic grant; scheduler executes only the exact pending model request through the existing conditional claim and reconciles its receipt on a later tick. DB verifies pending request at issuance and claim; no automatic grants for arbitrary resources, no retries or writes. Manual grants remain two-step. Added agent route regression, cloud-fallback denial test, DB denial of unbound/declined automatic grants, independent real public provider smoke (GitHub/npm/Crossref, no credentials). Candidate CI pending. No production changes. Live OAuth consent, provider verification, customer MCP server connection and broader service-specific permissions remain gated.
+
+Base 9624161e42487725f9352e7437154292e56649c9. SQL design only. Changes to _workspace-tools.js, workspace-core.js, tests/workspace_tools.test.cjs, tests/qwen_first_routing.test.cjs, SQL fixtures and CI. No provider write or deployment authorized.

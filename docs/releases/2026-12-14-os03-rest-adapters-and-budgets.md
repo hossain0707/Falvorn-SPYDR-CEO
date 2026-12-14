@@ -1,0 +1,5 @@
+# OS03-04 candidate
+
+OS03-04: reviewed REST adapter registry for GitHub, npm package metadata and Crossref research DOI metadata. Fixed hosts/GET, strict resource normalization, bounded projected data, no credentials or arbitrary endpoints. Model and owner permissions use registered tool IDs; UI offers three tools. DB trigger enforces daily issued-grant caps (20/workspace,60/owner,200/global) and claimed-attempt caps (10/30/50) under advisory lock, rechecks approved mission on claim. Candidate regression and disposable DB tests pending. No production migration. OAuth, MCP, real live sandbox and uncertain-claim recovery remain outstanding; hardcoded reviewed adapters are intentional safety boundary, not universal arbitrary API support.
+
+Base 45f979d2494d044c8eb4ff5434b7e22c72eeebeb. Production remains OS02. Changes to _tool-adapters.js, _workspace-tools.js, workspace HTML/core, SQL design, unit and DB fixtures. No secrets, external writes or live account grants.
