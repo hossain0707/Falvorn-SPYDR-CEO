@@ -7,7 +7,8 @@ const fail=(status,message)=>Object.assign(new Error(message),{status});
 const id=v=>{if(typeof v!=="string"||!UUID.test(v))throw fail(400,"Invalid workspace ID.");return v.toLowerCase()};
 function text(v,min,max){if(typeof v!=="string"||v.trim().length<min||v.trim().length>max)throw fail(400,"Invalid text length.");return v.trim()}
 const actions=new Set(["organization-list","organization-create","organization-missions","organization-draft"]);
-const fields="id,name,kind,goal,created_at";
+const fields="id,name,kind,goal,created_at,local_daily_limit,cloud_daily_limit,permissions";
+function limit(v,fallback,min,max){if(v===undefined)return fallback;if(!Number.isInteger(v)||v<min||v>max)throw fail(400,"Invalid workspace inference budget.");return v}
 function publicMission(r){return{id:r.id,state:r.state,version:r.version,updated_at:r.updated_at}}
 function inherit(parent,child){if(parent.organizationId!==undefined)child.organizationId=id(parent.organizationId);return child}
 async function membership(db,owner,scope){
@@ -33,7 +34,7 @@ async function handle(db,owner,b){
  if(b.action==="organization-create"){
   if(b.confirmed!==true)throw fail(400,"Confirm workspace creation.");
   if(!kinds.has(b.kind))throw fail(400,"Invalid workspace kind.");
-  const record={id:randomUUID(),owner_id:own,name:text(b.name,2,120),kind:b.kind,goal:text(b.goal,10,3000)};
+  const record={id:randomUUID(),owner_id:own,name:text(b.name,2,120),kind:b.kind,goal:text(b.goal,10,3000),local_daily_limit:limit(b.localDailyLimit,100,1,1000),cloud_daily_limit:limit(b.cloudDailyLimit,3,0,10)};
   const rows=await db("spydr_v2_organizations?select="+fields,"POST",record);
   if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==record.id)throw fail(503,"Workspace creation outcome uncertain; refresh list.");
   return{organization:rows[0]};
