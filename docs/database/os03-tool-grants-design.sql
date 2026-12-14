@@ -6,8 +6,11 @@ create table public.spydr_v3_tool_grants(
  owner_id uuid not null,
  organization_id uuid not null,
  mission_id uuid not null,
- tool_id text not null check(tool_id='github.public_repository_metadata'),
- resource text not null check(resource ~ '^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$' and split_part(resource,'/',2) not in ('.','..')),
+ tool_id text not null check(tool_id in ('github.public_repository_metadata','npm.public_package_metadata','crossref.public_doi_metadata')),
+ resource text not null check(length(resource)<=160 and (
+ (tool_id='github.public_repository_metadata' and resource ~ '^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9_.-]{1,100}$' and split_part(resource,'/',2) not in ('.','..'))
+ or (tool_id='npm.public_package_metadata' and length(resource)<=120 and resource ~ '^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$')
+ or (tool_id='crossref.public_doi_metadata' and resource ~ '^10\.[0-9]{4,9}/[a-z0-9._;()/:+-]+$' and resource !~ '(^|/)\.{1,2}(/|$)'))),
  status text not null default 'ready' check(status in ('ready','claimed','completed','failed','revoked')),
  created_at timestamptz not null default now(),
  expires_at timestamptz not null default (now()+interval '10 minutes'),
@@ -28,11 +31,28 @@ grant select on public.spydr_v3_tool_grants to service_role;
 grant insert(id,owner_id,organization_id,mission_id,tool_id,resource) on public.spydr_v3_tool_grants to service_role;
 grant update(status,claimed_at,finished_at,receipt) on public.spydr_v3_tool_grants to service_role;
 create function public.spydr_v3_grant_transition() returns trigger language plpgsql set search_path to 'pg_catalog','public' as $$
+declare day_start timestamptz:=date_trunc('day',now() at time zone 'UTC') at time zone 'UTC';
 begin
+ -- Global lock then owner/workspace accounting. Count all issued grants (even revoked)
+ -- and claimed attempts; protect free provider quotas and prevent unbounded grants.
  if tg_op='INSERT' then
+  perform pg_advisory_xact_lock(hashtextextended('spydr-v3-tool-budget',0));
+  if (select count(*) from public.spydr_v3_tool_grants where owner_id=new.owner_id and created_at>=day_start)>=60
+     or (select count(*) from public.spydr_v3_tool_grants where organization_id=new.organization_id and created_at>=day_start)>=20
+     or (select count(*) from public.spydr_v3_tool_grants where created_at>=day_start)>=200 then
+    raise exception 'Tool grant daily budget reached' using errcode='23514';
+  end if;
   if new.status<>'ready' then raise exception 'Grant must start ready' using errcode='23514'; end if;
- elsif (old.status='ready' and new.status='claimed' and old.expires_at>clock_timestamp())
-    or (old.status='ready' and new.status='revoked')
+ elsif old.status='ready' and new.status='claimed' and old.expires_at>clock_timestamp() then
+  perform pg_advisory_xact_lock(hashtextextended('spydr-v3-tool-budget',0));
+  if not exists(select 1 from public.spydr_v1_missions m where m.id=new.mission_id and m.owner_id=new.owner_id and m.organization_scope=new.organization_id and m.state->>'decision'='approved' and m.state->>'status' in ('approved','nexus_running','nexus2_running','completed') for share) then
+    raise exception 'Mission approval required' using errcode='23514'; end if;
+  if (select count(*) from public.spydr_v3_tool_grants where owner_id=new.owner_id and claimed_at>=day_start)>=30
+     or (select count(*) from public.spydr_v3_tool_grants where organization_id=new.organization_id and claimed_at>=day_start)>=10
+     or (select count(*) from public.spydr_v3_tool_grants where claimed_at>=day_start)>=50 then
+    raise exception 'Tool execution daily budget reached' using errcode='23514'; end if;
+  return new;
+ elsif (old.status='ready' and new.status='revoked')
     or (old.status='claimed' and new.status in ('completed','failed') and old.claimed_at=new.claimed_at) then
   return new;
  else raise exception 'Invalid grant transition' using errcode='23514';

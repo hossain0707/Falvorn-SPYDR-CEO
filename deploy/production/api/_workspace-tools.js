@@ -4,12 +4,11 @@
 const org=require("./_organizations");
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const uuid=v=>{if(typeof v!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v))throw fail(400,"Invalid ID.");return v.toLowerCase()};
-const tool="github.public_repository_metadata";
-const registry=Object.freeze([{id:tool,label:"GitHub public repository metadata",risk:"external-read",authorization:"One confirmed request per grant; exact public repository; expires in ten minutes",externalWrites:false}]);
+const adapters=require("./_tool-adapters"),tool=adapters.git,registry=adapters.registry;
 const actions=new Set(["tool-list","tool-suggestions","tool-grants","tool-grant","tool-execute","tool-revoke","tool-decline"]);
 const fields="id,mission_id,tool_id,resource,status,created_at,expires_at,claimed_at,finished_at,receipt";
 const table="spydr_v3_tool_grants";
-function resource(v){if(typeof v!=="string"||!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(v)||v.split("/")[1]==="."||v.split("/")[1]==="..")throw fail(400,"Use an exact GitHub owner/repository name.");return v.toLowerCase()}
+function resource(v){return adapters.normalize(tool,v)}
 function exact(rows){if(!Array.isArray(rows)||rows.length!==1)throw fail(409,"Grant unavailable, expired, already used or revoked.");return rows[0]}
 function approved(row){return row.state?.decision==="approved"&&["approved","nexus_running","nexus2_running","completed"].includes(row.state.status)}
 // Conservative automatic discovery: inspect only explicit public repository URLs
@@ -17,10 +16,9 @@ function approved(row){return row.state?.decision==="approved"&&["approved","nex
 function pending(row){return (row.state.nexus2?.nodes||[]).filter(n=>n.status==="tool_waiting"&&n.toolRequest?.status==="pending").map(n=>({node:n.id,role:n.role,...n.toolRequest}))}
 function propose(state,node,value,requestId){
  if(!state.organizationId||state.decision!=="approved"||state.status!=="nexus2_running"||node.status!=="ready"||node.toolRequest||state.nexus2.calls>=state.nexus2.budget)throw fail(409,"Tool request exceeds authorized run scope or attempt budget.");
- if(value.toolId!==tool)throw fail(400,"Unknown tool.");
- const repo=resource(value.resource),reason=typeof value.reason==="string"?value.reason.trim().slice(0,500):"";
+ const repo=adapters.normalize(value.toolId,value.resource),reason=typeof value.reason==="string"?value.reason.trim().slice(0,500):"";
  if(!reason)throw fail(400,"Tool request needs a reason.");
- node.toolRequest={id:uuid(requestId),toolId:tool,resource:repo,reason,status:"pending"};node.status="tool_waiting";
+ node.toolRequest={id:uuid(requestId),toolId:value.toolId,resource:repo,reason,status:"pending"};node.status="tool_waiting";
 }
 function settle(state,requestId,status,receipt){
  if(!["completed","failed","revoked","declined","expired"].includes(status))return false;
@@ -51,18 +49,6 @@ function suggest(row){
  }}
  return [...pending(row).map(r=>({toolId:r.toolId,resource:r.resource,source:r.role+" ("+r.node+")",reason:r.reason,requestId:r.id})),...found.values()];
 }
-async function readMetadata(repo,fetcher){
- const u="https://api.github.com/repos/"+repo;
- const res=await fetcher(u,{method:"GET",redirect:"error",signal:AbortSignal.timeout(8000),headers:{Accept:"application/vnd.github+json","User-Agent":"Falvorn-SPYDR-OS03","X-GitHub-Api-Version":"2022-11-28"}});
- if(!res.ok)throw Error("provider_http_error");
- if(!res.body)throw Error("provider_invalid_response");
- const reader=res.body.getReader();let size=0,parts=[];
- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();throw Error("provider_response_too_large")}parts.push(Buffer.from(value))}}finally{reader.releaseLock()}
- const x=JSON.parse(Buffer.concat(parts).toString("utf8"));
- if(x.private!==false||typeof x.full_name!=="string"||x.full_name.toLowerCase()!==repo)throw Error("provider_resource_mismatch");
- const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
- return{repository:repo,url:"https://github.com/"+repo,stars:count(x.stargazers_count),forks:count(x.forks_count),openIssues:count(x.open_issues_count),archived:x.archived===true,observedAt:new Date().toISOString()};
-}
 async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  const own=uuid(owner),scope=uuid(b.organizationId);await org.membership(db,own,scope);
  if(b.action==="tool-list")return{tools:registry};
@@ -79,11 +65,10 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  }
  if(b.action==="tool-grant"){
   if(!approved(row))throw fail(409,"An approved mission is required.");
-  if(b.toolId!==tool)throw fail(400,"Unknown tool.");
-  const repo=resource(b.resource),grant=uuid(b.requestId);
-  const bound=(row.state.nexus2?.nodes||[]).find(n=>n.toolRequest?.id===grant)?.toolRequest;if(bound&&(bound.status!=="pending"||bound.resource!==repo||bound.toolId!==tool))throw fail(409,"Grant does not match pending agent request.");
+  const repo=adapters.normalize(b.toolId,b.resource),grant=uuid(b.requestId);
+  const bound=(row.state.nexus2?.nodes||[]).find(n=>n.toolRequest?.id===grant)?.toolRequest;if(bound&&(bound.status!=="pending"||bound.resource!==repo||bound.toolId!==b.toolId))throw fail(409,"Grant does not match pending agent request.");
   // The client-generated request ID prevents duplicate grants on uncertain retries.
-  return{grant:exact(await db(table+"?select="+fields,"POST",{id:grant,owner_id:own,organization_id:scope,mission_id:mission,tool_id:tool,resource:repo}))};
+  return{grant:exact(await db(table+"?select="+fields,"POST",{id:grant,owner_id:own,organization_id:scope,mission_id:mission,tool_id:b.toolId,resource:repo}))};
  }
  const grant=uuid(b.grantId),match=filter+"&id=eq."+grant;
  if(b.action==="tool-revoke")return{grant:exact(await db(match+"&status=eq.ready&select="+fields,"PATCH",{status:"revoked",finished_at:new Date().toISOString()}))};
@@ -92,7 +77,8 @@ async function handle(db,owner,b,{fetcher=fetch,getMission,saveMission}={}){
  const claimed=exact(await db(match+"&status=eq.ready&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select="+fields,"PATCH",{status:"claimed",claimed_at:new Date().toISOString()}));
  // The conditional write must succeed before any provider request. No automatic retry.
  let status="completed",receipt;
- try{if(claimed.tool_id!==tool)throw Error("unknown_tool");receipt={provider:"github",operation:"GET",result:await readMetadata(resource(claimed.resource),fetcher)}}catch{status="failed";receipt={provider:"github",operation:"GET",error:"Public repository lookup failed or response could not be verified."}}
+ const provider=claimed.tool_id.split(".")[0];
+ try{receipt={provider,operation:"GET",result:await adapters.execute(claimed.tool_id,claimed.resource,fetcher)}}catch{status="failed";receipt={provider,operation:"GET",error:"Public metadata lookup failed or response could not be verified."}}
  // If persistence fails, the grant stays claimed. Never repeat an uncertain request.
  const saved=exact(await db(match+"&status=eq.claimed&select="+fields,"PATCH",{status,receipt,finished_at:new Date().toISOString()}));
  // Receipt is authoritative; the scheduler reconciles it even if this response is lost.

@@ -8,6 +8,7 @@ declare own uuid:='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'; a uuid:='11111111-1111
 ma uuid; g uuid:='77777777-7777-4777-8777-777777777777'; g2 uuid:='88888888-8888-4888-8888-888888888888'; expired uuid:='66666666-6666-4666-8666-666666666666'; n int;
 begin
  select id into strict ma from public.spydr_v1_missions where organization_scope=a;
+ update public.spydr_v1_missions set state=state||'{"status":"approved","decision":"approved"}'::jsonb where id=ma;
  begin
  insert into public.spydr_v3_tool_grants(id,owner_id,organization_id,mission_id,tool_id,resource) values(g,own,b,ma,'github.public_repository_metadata','example/project');
  raise exception 'Cross-workspace grant allowed';
