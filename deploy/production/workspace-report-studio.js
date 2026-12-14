@@ -35,6 +35,6 @@ function hq(){const root=$("agents-list");if(!root)return;const signature=JSON.s
 function decorate(){scheduled=false;observer?.disconnect();try{if($("workspace")?.hidden)return;const a=$("owner-email")?.textContent||"";if(account&&account!==a){notes.clear();expanded.clear()}account=a;decorateMission();decorateList();hq();const nav=document.querySelector('.nav[data-view="agents"]');if(nav&&!nav.dataset.hq){nav.dataset.hq="1";nav.lastChild.textContent=" Workforce HQ"}}catch(e){console.warn("SPYDR report presentation error",e.name)}finally{observe()}}
 function observe(){for(const id of ["mission-detail","deliverable-list","workspace","agents-list"]){const n=$(id);if(n)observer?.observe(n,id==="workspace"?{attributes:true,attributeFilter:["hidden"]}:{childList:true,subtree:true})}}
 function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(decorate)}}
-document.addEventListener("click",e=>{if(e.target.closest("#logout,#settings-logout"))wipe()},true);
+window.addEventListener("spydr:scope-clear",wipe);document.addEventListener("click",e=>{if(e.target.closest("#logout,#settings-logout"))wipe()},true);
 observer=new MutationObserver(queue);observe();const core=E("script");core.src="/workspace-core.js";core.onload=queue;core.onerror=()=>toast("Workspace could not load. Refresh the page.");document.head.append(core);
 })();};lib.onerror=()=>{const s=document.createElement("script");s.src="/workspace-core.js";document.head.append(s);};document.head.append(lib);})();
