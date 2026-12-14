@@ -19,12 +19,13 @@ create table public.spydr_v3_tool_grants(
  check((status='ready' and claimed_at is null and finished_at is null and receipt is null)
  or (status='claimed' and claimed_at is not null and finished_at is null and receipt is null)
  or (status='revoked' and claimed_at is null and finished_at is not null and receipt is null)
- or (status in ('completed','failed') and claimed_at is not null and finished_at is not null and jsonb_typeof(receipt)='object' and octet_length(receipt::text)<=4096))
+ or (status in ('completed','failed') and claimed_at is not null and finished_at is not null and receipt is not null and jsonb_typeof(receipt)='object' and octet_length(receipt::text)<=4096))
 );
 create index spydr_v3_tool_grants_scope_idx on public.spydr_v3_tool_grants(owner_id,organization_id,mission_id,created_at desc);
 alter table public.spydr_v3_tool_grants enable row level security;
 revoke all on public.spydr_v3_tool_grants from public,anon,authenticated,service_role;
-grant select,insert on public.spydr_v3_tool_grants to service_role;
+grant select on public.spydr_v3_tool_grants to service_role;
+grant insert(id,owner_id,organization_id,mission_id,tool_id,resource) on public.spydr_v3_tool_grants to service_role;
 grant update(status,claimed_at,finished_at,receipt) on public.spydr_v3_tool_grants to service_role;
 create function public.spydr_v3_grant_transition() returns trigger language plpgsql set search_path to 'pg_catalog','public' as $$
 begin
